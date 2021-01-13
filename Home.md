@@ -9,7 +9,7 @@ Hub CLI is a stack composition and lifecycle tool:
 
 ## Rationale
 
-Assuming you're already committed to (idempotent) infrastructure automation - in the cloud or on-prem - Hub CLI could solve a specific problem for you. For example, how to deploy a VPC with a set of network rules, then a Kubernetes cluster, create Okta users, some databases, install Helm charts, then your applications? Making it all well play together - in a reproducible, _as a cattle_ way? Repeat 20 times every week in each datacenter or on different cloud providers or in each cloud region? Omit something or add something, making some installation subtly different yet manageable? Bridge independent instances together? Redeploy a piece of the system to repair or introduce changes?
+Assuming you're already committed to (idempotent) infrastructure automation with infrastructure as code - in the cloud or on-prem - Hub CLI could solve a specific problem for you. For example, how to deploy a VPC with a set of network rules, then a Kubernetes cluster, create Okta users, some databases, install Helm charts, then your applications? Making it all well play together - in a reproducible, _as a cattle_ way? Repeat 20 times every week in each datacenter or on different cloud providers or in each cloud region? Omit something or add something, making some installation subtly different yet manageable? Bridge independent instances together? Redeploy a piece of the system to repair or introduce changes? Undeploy safely?
 
 Hub CLI core user experience is about connecting (or wiring) different pieces of (automation) software - called _components_ into a _stack_, each component developed independently yet designed to work together, and also being reusable.
 
@@ -17,7 +17,8 @@ Components could be anything - Hub CLI is not tied to any particular technology,
 
 - it must be something executable: a binary, a script, or a special format the CLI knows about (Helm, Terraform, etc.);
 - input parameters are passed via templates and/or environment variables;
-- outputs are captured from stdout.
+- outputs are captured from stdout;
+- the implementation should be idempotent (for best results).
 
 To adopt a component Hub CLI needs just one file - a `hub-component.yaml` manifest. In the manifest, component declares input parameters, for example: a DNS domain name `dns.domain`, a number of worker nodes `component.kubernetes.worker.count`. It also declares outputs, for example: `kubernetes.api.endpoint`. Component examples: Kubernetes cluster, complex database setup, microservice. There is a support for:
 
@@ -48,8 +49,11 @@ Components are deployed in sequence. Outputs of components become parameters for
 
 ## Extensions
 
-[Hub CLI extensions] are scripts to extend Hub CLI functionality. They provides simplified command-line experience by leveraging `.env` and a number of files under `.hub/`.
+[Hub CLI extensions] are scripts to augment Hub CLI functionality. They provides simplified command-line experience by leveraging `.env` and a number of files under `.hub/`.
 
+- [[Configure]]
+- [[Stack Deploy]]
+- [[AWS extension]]
 
 ## References
 
@@ -66,6 +70,7 @@ Components are deployed in sequence. Outputs of components become parameters for
 
 - [[FromStack]]
 - [[Stack design]] best practices
+- [[Backup]]
 
 
 ## SaaS
