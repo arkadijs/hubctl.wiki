@@ -16,7 +16,7 @@ The content of the parent stack directory must contain `hub.yaml`, and, optional
 1. `meta` is taken from the last stack in order - the child stack. If there are multiple `source` declarations, then the last one wins.
 2. `components` are merged - component with the same name gets `source` set to the last stack in order.
 3. Children `requires` are short-circuited to parent `provides` and `provides` are merged.
-4. `lifecycle.order` are appended. In case child stack overrides parent stack component (by name) then the `lifecycle.order` of the parent stack is preserved and `lifecycle.order` of the child stack is modified to remove the component.
+4. `lifecycle.order` are appended. In case child stack overrides parent stack component (by name) then the final `lifecycle.order` of the stack could be modified - child's `order` may insert it's components into the original order, see below.
 5. `lifecycle.verbs` are merged.
 
 Parameters are merged in order as usual - `params.yaml` files are processed from left to right, child stack parameters are merged into parent parameters with child settings taking precedence over parent settings if both are supplied.
@@ -40,13 +40,39 @@ For example:
 - params-prod.yaml
 - params-dev.yaml
 
+After performing `elaborate`:
+
     $ cd dev-stack &&
         hub elaborate hub.yaml params.yaml params-$ENV.yaml
 
-The result of `elaborate` is a flat `hub.yaml.elaborate` that could be deployed with `deploy`. Parameters files merge order for `ENV=dev`:
+... the result is a flat `hub.yaml.elaborate` that could be deployed with `deploy`. Parameters files merge order for `ENV=dev`:
 
 1. k8s-aws/params.yaml
 2. monitoring/params.yaml
 3. monitoring/params-dev.yaml
 4. dev-stack/params.yaml
 5. dev-stack/params-dev.yaml
+
+## Lifecycle order
+
+If there is a parent stack A and a child stack B, with corresponding orders - for stack A:
+
+- eks
+- traefik
+- dex
+
+and for stack B:
+
+- cert-manager
+- traefik
+- tls-host-controller
+
+then the final deployment order is:
+
+- eks
+- cert-manager
+- traefik
+- dex
+- tls-host-controller
+
+Ie. `traefik` is anchoring to the order position in the parent stack and insert every component in order prior to the anchor. Everything else goes after. There could be multiple anchors. You must also repeat anchor component (`traefik`) declaration under `components` in the child stack. This is a safety measure.
