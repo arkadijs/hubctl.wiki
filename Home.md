@@ -17,7 +17,7 @@ Components could be anything - Hub CLI is not tied to any particular technology,
 
 - it must be something executable: a binary, a script, or a special format the CLI knows about (Helm, Terraform, etc.);
 - input parameters are passed via templates and/or environment variables;
-- outputs are captured from stdout;
+- outputs are captured from stdout or files;
 - the implementation should be idempotent (for best results).
 
 To adopt a component Hub CLI needs just one file - a `hub-component.yaml` manifest. In the manifest, component declares input parameters, for example: a DNS domain name `dns.domain`, a number of worker nodes `component.kubernetes.worker.count`. It also declares outputs, for example: `kubernetes.api.endpoint`. Component examples: Kubernetes cluster, complex database setup, microservice. There is a support for:
@@ -29,7 +29,7 @@ To adopt a component Hub CLI needs just one file - a `hub-component.yaml` manife
 - synthetic components just for calculations;
 - default and empty values, base64 and bcrypt, and other small useful things.
 
-To deploy a stack Hub CLI needs `hub.yaml` manifest that enumerates components, their locations, order, supported lifecycle operations, initial requirements and initial parameters. Stack example: microservice or multitier application, with network infrastructure, persistence services, and 3rd party API integrations.
+To deploy a stack Hub CLI needs `hub.yaml` manifest that enumerates components, their locations, order, supported lifecycle operations, initial requirements, and initial parameters. Stack example: microservice or multitier application, with network infrastructure, persistence services, and 3rd party API integrations.
 
 Components are deployed in sequence. Outputs of components become parameters for subsequent components. There is support for mapping outputs and parameters, though most of the time it will just work. State and operation log is recorded and placed encrypted on shared object storage - S3, GCS, and Azure. Components could be undeployed and redeployed individually. Backups could be made and new instances of the stack brought up from snapshots in an organized way, ie. blue-green deployments.
 
@@ -54,6 +54,9 @@ Components are deployed in sequence. Outputs of components become parameters for
 - [[Configure]]
 - [[Stack Deploy]]
 - [[AWS extension]]
+- [[Azure extension]]
+- [[Bubble DNS]] domain under `bubble.superhub.io`
+
 
 ## References
 
