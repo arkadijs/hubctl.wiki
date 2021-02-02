@@ -1,5 +1,3 @@
-# Manifest
-
 There are two types of manifest:
 
 - `hub-component.yaml` is Component manifest defining component interface: input parameters, requirements and provides, templates location, and outputs;
@@ -12,7 +10,6 @@ There are two types of manifest:
 
 
 ## Stack manifest
-
 
 ### Directory Hierarchy
 
@@ -34,6 +31,41 @@ Root of the Stack
 ```
 
 ### Component source location
+
+### Parameters ambiguity
+
+#### Outputs
+
+When more than a single instance of the same component is deployed in the stack - think two PostgreSQL databases, then there is an ambiguity because both components provides same outputs, ie. `endpoint` and `password`.
+
+To bind input parameters of the `pgweb` to specific PostgreSQL, use `depends`:
+
+```yaml
+components:
+- name: pg1:
+  source: components/postgresql
+- name: pg2:
+  source: components/postgresql
+- name: pgweb1:
+  source: components/pgweb
+  depends:
+  - pg1
+```
+
+The outputs of `depends` are searched in turn, then the _global_ outputs pool.
+
+#### Inputs
+
+To set parameters for a specific component instance use `component`:
+
+```yaml
+parameters:
+- name: component.postgresql
+  component: pg1
+  parameters:
+```
+
+The component `<name>` first looks for parameters that are qualified with `component: <name>`, then _global_ parameters space.
 
 
 ## Manifest composition

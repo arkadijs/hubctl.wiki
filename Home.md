@@ -71,9 +71,9 @@ Components are deployed in sequence. Outputs of components become parameters for
 
 ## Advanced topics
 
-- [[FromStack]]
+- [[FromStack]] composition
 - [[Stack design]] best practices
-- [[Backup]]
+- [[Backup]] and restore from snapshot
 
 
 ## SaaS

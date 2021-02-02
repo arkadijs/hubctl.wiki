@@ -40,10 +40,14 @@ Substitution may include encoding function `${param/encoding}` where `encoding` 
 
 ## Mustache
 
+Set `kind: mustache`.
+
 Parameter name enclosed in `{{}}`. Because of conflict with `.` special meaning in mustache, it must be replaced with `_`, for example `{{component_cert-manager_issuerEmail}}`.
 
 
 ## Golang
+
+Set `kind: go`.
 
 Full-featured [Golang templates] with `-` in parameter name replaced with `_`, for example `{{component.cert_manager.issuerEmail}}`.
 
