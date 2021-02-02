@@ -1,6 +1,4 @@
-# FromStack composition
-
-Stack developer has an option to to include existing stack into a new stack as a base, by specifying `fromStack: <filesystem directory>` under top-level `meta` in the manifest:
+Stack developer has an option to compose stacks by including existing stack into a new stack as a base, by specifying `fromStack: <filesystem directory>` under top-level `meta` in the manifest:
 
     meta:
       name: dev
