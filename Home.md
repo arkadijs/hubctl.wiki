@@ -78,7 +78,7 @@ Components are deployed in sequence. Outputs of components become parameters for
 
 ## SaaS
 
-Totally optional, [Control Plane] is Agile Stack's Software as a Service to organize stack templates, environments, and stack instances in the cloud and on-prem. It is accessible via Control Plane's UI, [HTTP API], and [hub] [api] from CLI.
+Totally optional, [Control Plane] is Agile Stacks Software as a Service to organize stack templates, environments, and stack instances in the cloud and on-prem. It is accessible via Control Plane's UI, [HTTP API], and [[hub]] [[api|hub_api]] from CLI.
 
 
 [SuperHub]: https://superhub.io
@@ -86,5 +86,3 @@ Totally optional, [Control Plane] is Agile Stack's Software as a Service to orga
 [Toolbox]: https://github.com/agilestacks/toolbox
 [Hub CLI extensions]: https://github.com/agilestacks/hub-extensions
 [HTTP API]: https://agilestacks.github.io/automation-hub/API.html
-[hub]: reference/
-[api]: reference/hub_api.md
