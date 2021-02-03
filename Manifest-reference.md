@@ -23,6 +23,8 @@ For high-level introduction see [[Manifest]].
 
 ## Stack manifest
 
+`hub.yaml` is a canonical name for stack manifest.
+
 ### Meta
 
 ```yaml
@@ -83,7 +85,8 @@ lifecycle:
   - kubernetes
   - traefik
   - kube-dashboard
-  # by default every component is mandatory until `mandatory` block exist, then everything else is optional
+  # by default every component is mandatory until `mandatory` block exist,
+  #     then everything else is optional
   # so use either `mandatory` or `optional`
   mandatory:
   - kubernetes
@@ -128,6 +131,8 @@ parameters:
 
 For convenience, `parameters` could be nested so that parent `name` is prepended and attributes such as `empty: allow` and `kind: user` are inherited. `elaborate` will annotate `fromEnv` parameters with `kind: user`.
 
+`value` supports substitution expressions such as `${cloud.region}` or `1 ${var2} 3 ${var4}` and `#{}` [CEL expressions], see Component manifest > Parameters below.
+
 #### Mapping
 
 Some parameters cannot be resolved at beginning of the deployment. To map output to a different name use `kind: link` parameter. The interpretation of `value` will be deferred until parameter is used:
@@ -150,6 +155,8 @@ outputs:
     ...
   value: ${component,ingress.fqdn}  # optional, defaults to `${name}`
   kind: secret/token  # optional, secret/<kind> is the only supported variation
+# or from a specific component
+- name: kubernetes:dns.domain
 ```
 
 `kind: secret` has a special meaning for SuperHub Control Plane. Secret outputs are saved to Vault.
@@ -177,6 +184,8 @@ extensions:
 
 
 ## Component manifest
+
+`hub-component.yaml` is a canonical name for component manifest.
 
 ### Meta
 
@@ -225,21 +234,49 @@ lifecycle:
 ### Parameters
 
 ```yaml
+parameters:
+- name: cloud.region
+  brief: Cloud region
+  value: us-east-2  # default value to use if not passed from stack level parameter
+  empty: allow      # if value is not set then it is not an error, empty string is assigned
+  env: AWS_REGION   # set OS environment
 ```
 
 #### CEL expressions
 
-Parameter `value` support [CEL] expressions enclosed in `#{}`.
+Parameter `value` support [CEL] expressions enclosed in `#{}` such as `Cloud region is ${cloud.region} and number of availability zones is #{len(cloud.availabilityZones)}.
 
+CEL has some unexpected results for corner cases, use `hub cel` to debug.
 
 ### Component outputs
 
 ```yaml
+outputs:
+- name: component,ingress.fqdn
+  brief: Ingress FQDN
+  value: ${dns.name}.${dns.baseDomain}
+  fromTfVar: fqdn  # either `value` or `fromTfVar` must be defined
+  kind: secret/token  # optional, secret/<kind> is the only supported variation
 ```
+
+`brief` and `kind` will be propagated to stack level outputs if `component:output` syntax is used on `hub.yaml` level.
 
 ### Templates
 
 ```yaml
+templates:
+  kind: curly  # mustache go
+  directories:
+  - config
+  files:
+  - "*.template"
+  extra:
+  - kind: mustache
+    files:
+    - terraform/*.tf.template
+  - kind: go
+    files:
+    - helm/values*.yaml.gotemplate
 ```
 
 

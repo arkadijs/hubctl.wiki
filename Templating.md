@@ -2,7 +2,7 @@ Prior to component deployment Hub CLI performs parameters templating in files sp
 
 ```yaml
 templates:
-  kind: curly  #  the default, ${} templating engine
+  kind: curly  # the default, ${} templating engine
   directories:
   - config
   - app/config
