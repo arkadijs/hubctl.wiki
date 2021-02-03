@@ -62,6 +62,7 @@ Components are deployed in sequence. Outputs of components become parameters for
 
 - [[Manifest reference]]
 - [[CLI reference]]
+- [[State reference]]
 
 
 ## Tutorials
