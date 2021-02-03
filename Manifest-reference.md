@@ -1,1 +1,247 @@
-Init
+On top level stack manifest contains following sections:
+
+- meta: name, brief
+- components references: what and where are the components
+- requires and provides
+- lifecycle: verbs, optional and mandatory components, conditional deployment
+- parameters: stack inputs, mappings
+- stack outputs
+
+Component manifest:
+
+- meta: name, description, version, etc.
+- requires and provides
+- lifecycle: verbs, fine-tuning for Hub CLI
+- parameters: inputs, defaults, mapping to OS environment
+- component outputs
+- templates: where are the templates
+
+Hub CLI `elaborate` verifies manifests according to the [schema](https://github.com/agilestacks/hub/blob/master/meta/manifest.schema.json).
+
+For high-level introduction see [[Manifest]].
+
+
+## Stack manifest
+
+### Meta
+
+```yaml
+version: 1
+kind: stack
+meta:
+  name: happy-meal
+  title: Happy Meal
+  brief: Kubernetes with monitoring and DevOps tools
+  description: >
+    ...
+  fromStack: ../../stacks/base-stack  # see FromStack
+```
+
+### Component references
+
+```yaml
+components:
+- name: storage-class
+  source:
+    dir: components/storage-class
+    git:  # optional, to maintain `dir` as subtree of the Git repo with `hub pull`
+      remote: 'https://github.com/agilestacks/components.git'
+      ref: master
+      subDir: storage-class
+  depends:  # optional, search order to match parameters to outputs
+  - kubernetes
+```
+
+### Requires and provides
+
+```yaml
+requires:
+- aws
+
+provides:
+- devops
+```
+
+#### Platform
+
+This may appear in `hub.yaml.elaborate` after `elaborate` is called with `--state` parameter (to obtain platform stack outputs). Remember, `.elaborate` file is self-contained, thus besides mapping platform's outputs to stack parameters, `requires` must be satisfied too - from the platform `provides`.
+
+```yaml
+platform:
+  provides:
+  - kubernetes
+```
+
+### Lifecycle
+
+```yaml
+lifecycle:
+  verbs:
+  - deploy
+  - undeploy
+  order:
+  - kubernetes
+  - traefik
+  - kube-dashboard
+  # by default every component is mandatory until `mandatory` block exist, then everything else is optional
+  # so use either `mandatory` or `optional`
+  mandatory:
+  - kubernetes
+  optional:
+  - kube-dashboard
+  requires:
+    optional:  # see Lifecycle > Deploy > Optional requirements
+    - vault
+  readyConditions:
+  - dns: api.${dns.domain}              # resolvable
+    url:  https://api.${dns.domain}/v1  # returns something other than HTTP 500
+    waitSeconds: 600  # how long to wait for the condition
+    pauseSeconds: 0   # pause before starting poll loop
+```
+
+### Parameters
+
+```yaml
+parameters:
+- name: cloud.region
+  brief: Cloud region
+  value: us-east-2
+  # parameter value might be set separately for each component
+  component: external-dns
+  kind: user    # if value is not set then user will be asked interactivelly to provide value
+  default: aws  # if user parameter value is not provided then the default will be used
+  empty: allow  # if value is not set then it is not an error, empty string is assigned
+  fromEnv: AWS_REGION  # capture user parameter value from OS environment
+  # read from file
+  fromFile: config/secret
+  # a special case to read file pointed by OS env var `ENV` or `hub deploy -e ENV=...`
+  # this is not an expression, only $ as first character triggers redirection
+  fromFile: $ENV
+
+# final name is `cloud.kind` and the kind is `user`
+- name: cloud
+  kind: user
+  parameters:
+  - name: kind
+    value: aws
+```
+
+For convenience, `parameters` could be nested so that parent `name` is prepended and attributes such as `empty: allow` and `kind: user` are inherited. `elaborate` will annotate `fromEnv` parameters with `kind: user`.
+
+#### Mapping
+
+Some parameters cannot be resolved at beginning of the deployment. To map output to a different name use `kind: link` parameter. The interpretation of `value` will be deferred until parameter is used:
+
+```yaml
+- name: component.backend.image
+  value: ${backend-ecr:component.ecr.image}
+  kind: link
+```
+
+`backend-ecr` is a component deployed prior to `backend`. There are several ECRs thus output is fully qualified.
+
+### Stack outputs
+
+```yaml
+outputs:
+- name: component,ingress.fqdn
+  brief: Ingress FQDN
+  description: >
+    ...
+  value: ${component,ingress.fqdn}  # optional, defaults to `${name}`
+  kind: secret/token  # optional, secret/<kind> is the only supported variation
+```
+
+`kind: secret` has a special meaning for SuperHub Control Plane. Secret outputs are saved to Vault.
+
+### Extensions
+
+This section is used by [Hub CLI extensions]. Hub CLI will verify the structure of this block but will ignore it.
+
+```yaml
+extensions:
+  include:
+  - params.yaml
+  - params/env.yaml
+  configure:
+  - aws
+  - kubernetes
+  deploy:
+    before:
+    after:
+    - inventory-configmap
+  undeploy:
+    before:
+    after:
+```
+
+
+## Component manifest
+
+### Meta
+
+```yaml
+version: 1
+kind: component
+meta:
+  name: dex
+  title: Dex
+  brief: Dex OIDC and OAuth2 provider
+  description: >
+    ...
+  category: Edge Proxy
+  version: 2.26.0
+  maturity: ga  # beta alpha
+  license: Apache 2.0
+```
+
+### Requires and provides
+
+```yaml
+requires:
+- kubernetes
+
+provides:
+- ingress
+```
+
+### Lifecycle
+
+```yaml
+lifecycle:
+  verbs:
+  - deploy
+  - undeploy
+  readyConditions:
+  - dns: api.${dns.domain}              # resolvable
+    url:  https://api.${dns.domain}/v1  # returns something other than HTTP 500
+    waitSeconds: 600  # how long to wait for the condition
+    pauseSeconds: 0   # pause before starting poll loop
+  options:
+    random:
+      bytes: 128  # see Manifest > Outputs > Securing outputs
+```
+
+### Parameters
+
+```yaml
+```
+
+#### CEL expressions
+
+Parameter `value` support [CEL] expressions enclosed in `#{}`.
+
+
+### Component outputs
+
+```yaml
+```
+
+### Templates
+
+```yaml
+```
+
+
+[Hub CLI extensions]: https://github.com/agilestacks/hub-extensions
+[CEL]: https://github.com/google/cel-go
