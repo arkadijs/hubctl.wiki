@@ -11,7 +11,7 @@ Hub CLI is a stack composition and lifecycle tool:
 
 Assuming you're already committed to (idempotent) infrastructure automation with infrastructure as code - in the cloud or on-prem - Hub CLI could solve a specific problem for you. For example, how to deploy a VPC with a set of network rules, then a Kubernetes cluster, create Okta users, some databases, install Helm charts, then your applications? Making it all well play together - in a reproducible, _as a cattle_ way? Repeat 20 times every week in each datacenter or on different cloud providers or in each cloud region? Omit something or add something, making some installations subtly different yet manageable? Bridge independent instances together? Redeploy a piece of the system to repair or introduce changes? Undeploy safely?
 
-Hub CLI core user experience is about connecting various pieces of software - called [[_components_|Component]] into a _stack_, each component developed independently yet designed to work together, and also being reusable. Components are wired via _parameters_ and _outputs_ that components consume and produce, respectively.
+Hub CLI core user experience is about connecting various pieces of software - called [[components|Component]] into a _stack_, each component developed independently yet designed to work together, and also being reusable. Components are wired via _parameters_ and _outputs_ that components consume and produce, respectively.
 
 Components could be anything - Hub CLI is not tied to any particular technology, the only requirements are:
 
