@@ -58,6 +58,7 @@ Components are [[deployed|Lifecycle]] in sequence. Outputs of components become 
 - [[Azure extension]]
 - [[GCP extension]]
 - [[Bubble DNS]] domain under `bubble.superhub.io`
+- [[Pull extension]]
 
 [[Deployment extensions]]:
 

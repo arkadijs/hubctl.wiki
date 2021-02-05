@@ -1,15 +1,20 @@
 There are two types of manifest:
 
-- `hub-component.yaml` is Component manifest defining component interface: input parameters, requirements and provides, templates location, and outputs;
-- `hub.yaml` is Stack manifest to assemble components together, wire them, define deployment order, requirements, etc.
+- `hub-component.yaml` for component
+- `hub.yaml` for stack
 
 `hub.yaml.elaborate` is a Hub CLI assembled manifest which is self-sufficient (contains multiple YAML documents) - fully describing the stack.
+
+See [[Manifest reference]] for details.
 
 
 ## Component manifest
 
+[[Component manifest|Manifest reference#component-manifest]] defines component interface: input parameters, requirements and provides, available lifecycle verbs, templates location, and outputs.
 
 ## Stack manifest
+
+[[Stack manifest|Manifest reference#stack-manifest]] binds components together. It enumerate components, define deployment order, requirements, mapping of outputs and parameters, etc.
 
 ### Directory Hierarchy
 
@@ -31,6 +36,19 @@ Root of the Stack
 ```
 
 ### Component source location
+
+```yaml
+components:
+- name: external-dns
+  source:
+    dir: components/external-dns
+    git:
+      remote: 'https://github.com/agilestacks/components.git'
+      ref: master
+      subDir: edns
+```
+
+`external-dns` component sources are under `./components/external-dns/` directory. Optional `source.git` is to manage updates from upstream with [[Pull extension]].
 
 ### Parameters ambiguity
 
@@ -107,7 +125,21 @@ The requires and provides are arbitrary literals. It could be the name of a prod
 
 ## Components
 
-Components are building blocks of a stack. There could be multiple instances of the same component in the stack.
+Components are building blocks of a stack. There could be multiple instances of the same component in the stack:
+
+```yaml
+components:
+- name: backend-ecr
+  source:
+    dir: components/ecr
+    git:
+      remote: 'https://github.com/agilestacks/components.git'
+      ref: master
+      subDir: ecr
+- name: frontend-ecr
+  source:
+    dir: components/ecr
+```
 
 
 ## Parameters
@@ -148,19 +180,81 @@ The values are in most cases plain text / scalar type, yet we support arrays and
 
 ### Parameter kind
 
+There are high-level user-provided parameters - the facts user do care about: which cloud and cloud account to use, what region to deploy to, etc.
+
+There are also lower-level technical parameters, which Hub CLI must derive from other places, such as backend service endpoint which may come from another stack or from component output.
+
+### Parameters file
+
+Stack parameters should be placed in `params.yaml` file - separately from `hub.yaml`. It is possible to merge them though. There could be any number of parameters files.
+
+### Parameter from environment variable
+
+Parameters that are environment specific and managed with [`.envrc`](https://direnv.net) or [`.env`](https://pypi.org/project/python-dotenv/) could be captured from OS environment by `fromEnv: AWS_REGION`.
+
+### Parameter from file
+
+Parameter value could be read from file `fromFile: config/stage/password`.
+
 
 ## Outputs
 
+Outputs are scalar or structured values produced by component or stack.
 
-## Parameters file
+```yaml
+outputs:
+- cloud.avalabilityZones
+- dns.domain
+  value: ${dns.name}.${dns.baseDomain}
+```
 
-### Parameters from environment variables
+### Securing outputs
+
+Output could be a secret that should not be leaked to deployment log. Such outputs could be captured with `hub util otp` one-time pad or read from a file.
 
 
 ## Lifecycle
 
+Standard verbs are: deploy, undeploy. Additional verbs could be: backup, connect, etc. Verbs are delegated to implementations in the component source code. There is additional support for Terraform, Make, and Helm in [[Deployment extensions]].
+
+```yaml
+lifecycle:
+  verbs:
+  - deploy
+  - undeploy
+  order:
+  - postgresql
+  - api
+  - nginx-api
+  - nginx-frontend
+  readyCondition:
+    dns: ${dns.domain}
+    url: https://${dns.domain}/api/v1/
+    waitSeconds: 600
+```
+
+`readyCondition` specifies additional checks that must complete successfully within `waitSeconds` duration for stack deployment to succeed.
+
 
 ## Well-known parameters
+
+_(a feature subject to removal)_
+
+To decrease verbosity of parameters manifests, `brief`, `description`, and defaults could be offloaded to `meta/hub-well-known-parameters.yaml` file which is built into Hub CLI binary:
+
+```yaml
+parameters:
+- name: cloud.kind
+  brief: Cloud kind
+  kind: user
+  description: ...
+  default: aws
+- name: cloud.region
+  brief: Cloud region
+  kind: user
+  description: ...
+  default: us-east-2
+```
 
 
 [YAML]: https://en.wikipedia.org/wiki/YAML
