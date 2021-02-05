@@ -20,7 +20,7 @@ Components could be anything - Hub CLI is not tied to any particular technology,
 - outputs are captured from stdout or files;
 - the implementation should be idempotent (for best results).
 
-To adopt a component Hub CLI needs just one file - a `hub-component.yaml` [[manifest||Manifest]]. In the manifest, component declares input parameters, for example: a DNS domain name `dns.domain`, a number of worker nodes `component.kubernetes.worker.count`. It also declares outputs, for example: `kubernetes.api.endpoint`. Component examples: Kubernetes cluster, complex database setup, microservice. There is a support for:
+To adopt a component Hub CLI needs just one file - a `hub-component.yaml` [[manifest|Manifest]]. In the manifest, component declares input parameters, for example: a DNS domain name `dns.domain`, a number of worker nodes `component.kubernetes.worker.count`. It also declares outputs, for example: `kubernetes.api.endpoint`. Component examples: Kubernetes cluster, complex database setup, microservice. There is a support for:
 
 - exporting parameters as environment variables;
 - templating with `${}`, Mustache, Golang templates;
