@@ -11,12 +11,12 @@ Hub CLI is a stack composition and lifecycle tool:
 
 Assuming you're already committed to (idempotent) infrastructure automation with infrastructure as code - in the cloud or on-prem - Hub CLI could solve a specific problem for you. For example, how to deploy a VPC with a set of network rules, then a Kubernetes cluster, create Okta users, some databases, install Helm charts, then your applications? Making it all well play together - in a reproducible, _as a cattle_ way? Repeat 20 times every week in each datacenter or on different cloud providers or in each cloud region? Omit something or add something, making some installations subtly different yet manageable? Bridge independent instances together? Redeploy a piece of the system to repair or introduce changes? Undeploy safely?
 
-Hub CLI core user experience is about connecting (or wiring) different pieces of (automation) software - called _components_ into a _stack_, each component developed independently yet designed to work together, and also being reusable.
+Hub CLI core user experience is about connecting various pieces of software - called _components_ into a _stack_, each component developed independently yet designed to work together, and also being reusable. Components are wired via _parameters_ and _outputs_ that components consume and produce, respectively.
 
 Components could be anything - Hub CLI is not tied to any particular technology, the only requirements are:
 
 - it must be something executable: a binary, a script, or a special format the CLI knows about (Helm, Terraform, etc.);
-- input parameters are passed via templates and/or environment variables;
+- input parameters are passed via templates and environment variables;
 - outputs are captured from stdout or files;
 - the implementation should be idempotent (for best results).
 
@@ -24,9 +24,9 @@ To adopt a component Hub CLI needs just one file - a `hub-component.yaml` manife
 
 - exporting parameters as environment variables;
 - templating with `${}`, Mustache, Golang templates;
-- secure output capture via one-time pad, if required;
+- secure output capture via one-time pad;
 - calculated parameters and outputs;
-- synthetic components just for calculations;
+- synthetic components for calculations;
 - default and empty values, base64 and bcrypt, and other small useful things.
 
 To deploy a stack Hub CLI needs `hub.yaml` manifest that enumerates components, their locations, order, supported lifecycle operations, initial requirements, and initial parameters. Stack example: microservice or multitier application, with network infrastructure, persistence services, and 3rd party API integrations.
@@ -38,6 +38,7 @@ Components are deployed in sequence. Outputs of components become parameters for
 
 - [[Lifecycle]]
 - [[Manifest]]
+- [[Component]]
 - [[Templating]]
 - [[Vocabulary]]
 
@@ -77,6 +78,31 @@ Components are deployed in sequence. Outputs of components become parameters for
 - [[Backup]] and restore from snapshot
 
 
+## Pre-built components
+
+We maintain a number of [components] in Hub CLI format that integrates well into Kubernetes infrastructure, notably:
+
+- Kubernetes [Cluster Autoscaller](https://github.com/agilestacks/components/cluster-cluster)
+- [External DNS](https://github.com/agilestacks/components/edns)
+- [Traefik v2](https://github.com/agilestacks/components/traefik2) and [v1](https://github.com/agilestacks/components/traefik) ingress controller
+- [Nginx](https://github.com/agilestacks/components/nginxing) ingress controller
+- [Cert-manager](https://github.com/agilestacks/components/cert-manager) for TLS with Let's Encrypt
+- [Dex](https://github.com/agilestacks/components/) for SSO, with Okta or static credentials, or really anything
+- Kubernetes [Dashboard v2](https://github.com/agilestacks/components/)
+- [Prometheus Operator](https://github.com/agilestacks/components/prometheus-operator)
+- [Harbor](https://github.com/agilestacks/components/harbor) Docker registry
+- [PostgreSQL](https://github.com/agilestacks/components/postgresql) database
+- [Minio](https://github.com/agilestacks/components/minio) object storage
+- [Kubeflow](https://github.com/agilestacks/components/kubeflow-v1.0) machine learning platform
+- [Korral](https://github.com/agilestacks/korral) Kubernetes cost exporter for Prometheus
+
+
+## Pre-built stacks
+
+- [App](https://github.com/agilestacks/stack-app-eks) stack for application development with External DNS, Traefik v2 ingress controller, TLS via Cert-manager with Let's Encrypt, Dex for SSO, Kubernetes Dashboard v2, Prometheus Operator, Harbor, PostgreSQL, and optionally Minio.
+- [Machine Learning](https://github.com/agilestacks/stack-ml-eks) stack with Kubeflow and infrastructure components as listed above.
+
+
 ## SaaS
 
 Totally optional, [Control Plane] is Agile Stacks Software as a Service to organize stack templates, environments, and stack instances in the cloud and on-prem. It is accessible via Control Plane's UI, [HTTP API], and [[hub]] [[api|hub_api]] from CLI.
@@ -87,3 +113,4 @@ Totally optional, [Control Plane] is Agile Stacks Software as a Service to organ
 [Toolbox]: https://github.com/agilestacks/toolbox
 [Hub CLI extensions]: https://github.com/agilestacks/hub-extensions
 [HTTP API]: https://agilestacks.github.io/automation-hub/API.html
+[components]: https://github.com/agilestacks/components
