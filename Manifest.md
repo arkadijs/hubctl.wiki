@@ -12,6 +12,7 @@ See [[Manifest reference]] for details.
 
 [[Component manifest|Manifest reference#component-manifest]] defines component interface: input parameters, requirements and provides, available lifecycle verbs, templates location, and outputs.
 
+
 ## Stack manifest
 
 [[Stack manifest|Manifest reference#stack-manifest]] binds components together. It enumerate components, define deployment order, requirements, mapping of outputs and parameters, etc.
