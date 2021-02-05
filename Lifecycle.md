@@ -1,11 +1,84 @@
+Hub CLI performs lifecycle operations such as `deploy`, `undeploy`, `backup` on stack components by calling implementation provided by the component in a sequence defined in stack manifest. Stack deployment starts with parameters supplied by user. Each component declares required parameters and may produces some outputs. In turn, outputs become parameters for subsequent components.
+
+We highly recommend for both deploy and undeploy to be idempotent operation.
+
+
 ## Elaborate
+
+Execution of lifecycle operation requires _elaborate_-d manifest `hub.yaml.elaborate` which is an assembly of `hub.yaml` stack and `hub-component.yaml` components manifests with some transformation applied to parameters, usually declared in `params*.yaml`. See [[Manifest]] and [[Manifest reference]] for details.
+
+    $ hub elaborate hub.yaml params.yaml -o hub.yaml.elaborate
 
 
 ## Deploy
 
+After `hub.yaml.elaborate` is created:
+
+    $ hub deploy hub.yaml.elaborate -e NAME=stage
+
+Components will be deployed in sequence: templates are formatted, OS environment variables are exported, component implementation is called, outputs are parsed and stored into state, state file is persisted; then next component is processed until `order` is exhausted. On error Hub CLI will stop, until forced with `-f / --force`. With `-d / --debug`  it will additionally show parameters values and outputs captured.
+
+Implementation search precedence:
+
+1. Makefile with `deploy:` target
+2. One of `deploy`, `bin/deploy`, `_deploy`, `deploy.sh` `bin/deploy.sh` `_deploy.sh`
+3. Helm is triggered by presence of any of `values.yaml`, `values.yaml.template`, `values.yaml.gotemplate`
+4. Kustomize by `kustomization.yaml`, `kustomization.yaml.template`, `kustomization.yaml.gotemplate`
+5. Skaffold by `skaffold.yaml`, `skaffold.yaml.template`, `skaffold.yaml.gotemplate`
+6. Terraform by `*.tf` or `*.tf.*`
+
+Implementations for 2-6 are provided by Hub CLI [[Deployment extensions]].
+
+### Outputs
+
+Outputs capture are historically tailored to Terraform format, but anything including `echo` will do:
+
+```
+Outputs:
+vpc = vpc-123456
+role_arn = arn:aws:iam:...
+secrets = <one-time pad gibberish>
+<empty line>
+```
+
+Multiple `Output:` blocks are supported.
+
+###  Requires
+
+Before component implementation is invoked, Hub CLI verifies that each requirement declared in `requires` is either provided by external means - by the environment or [[platform|Platform]] stack, or is short-circuited to in-stack `provides` of component prior in the sequence.
+
+####  Kubernetes
+
+Kubernetes requirement has as special meaning to Hub CLI. When `requires: kubernetes` is encountered, Hub CLI will check if `${dns.domain}` Kubeconfig context exists. If not, then Hub CLI will create one by using `dns.domain`, `kubernetes.api.*` stack parameters or component outputs.
+
 ### Provides
 
-Hub CLI parameter `hub.provides` and `HUB_PROVIDES` env var exports a space-separated list of currently known provides.
+Hub CLI parameter `hub.provides` and `HUB_PROVIDES` env var exports a space-separated list of currently known provides to the component.
+
+Component may declare `provides` in `hub-component.yaml`. Additionally, _dynamic provides_ could be sent as outputs:
+
+```
+Outputs:
+provides = tls-ingress daemonset-ingress
+<empty line>
+```
+
+### Bare lifecycle
+
+If `lifecycle.bare: true` is set then missing `deploy` / `undeploy` implementation is not an error. This is to produce synthetic outputs.
+
+### State
+
+Component state `deployed` or `error` is written into [[state|State reference]] file. If component error-ed then log is also saved. State file can be examined by `hub explain [--op-log].
+
+### Invoke
+
+`hub invoke` could be used to call component verbs other than `deploy`, `undeploy`, and `backup`. For example:
+
+    $ hub invoke vault unseal
+    $ hub invoke vault connect
+
+The implementation for `unseal` will be searched and invoked; templates are processed and OS environment variables are set according to component manifest.
 
 ### Conditional deployment
 
@@ -65,11 +138,19 @@ Requirements tuning of Base stack will be merged with tuning of derived stack. T
 - otherwise the entry is appended.
 
 
-
 ## Undeploy
+
+Undeploy is very similar to deploy, except outputs are not captured and only component status - `undeployed` or `error` +log is written into state.
+
+
+## Backup
+
+Components that export `backup` verb are subject for `hub backup` processing. See [[Backup]].
 
 
 ## Parameters evolution
+
+Below is detailed explanation how parameters and outputs are processed within Hub CLI.
 
 ### Elaborate
 

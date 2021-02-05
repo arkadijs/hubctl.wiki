@@ -218,9 +218,11 @@ provides:
 
 ```yaml
 lifecycle:
-  verbs:
+  verbs:  # add custom verbs for `hub invoke`
   - deploy
   - undeploy
+  bare: true  # set to allow components without deploy or undeploy implementation
+              # usefull for creating synthetic outputs
   readyConditions:
   - dns: api.${dns.domain}              # resolvable
     url:  https://api.${dns.domain}/v1  # returns something other than HTTP 500
