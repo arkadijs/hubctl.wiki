@@ -50,7 +50,7 @@ Components are [[deployed|Lifecycle]] in sequence. Outputs of components become 
 
 ## Extensions
 
-[Hub CLI extensions] are scripts to augment Hub CLI functionality. They provide simplified command-line experience by leveraging `.env` and files under `.hub/`.
+[Hub CLI extensions] are scripts to augment Hub CLI functionality. They provide a simplified command-line experience by leveraging `.env` and files under `.hub/`.
 
 - [[Configure]]
 - [[Stack Deploy]]
@@ -67,6 +67,11 @@ Components are [[deployed|Lifecycle]] in sequence. Outputs of components become 
 - [[Helm extension]]
 - [[Kustomize extension]]
 - [[Terraform extension]]
+
+Cloud-based CI/CD integrations:
+
+- [[Bitbucket Pipelines]]
+- [[GitHub Actions]]
 
 
 ## References
