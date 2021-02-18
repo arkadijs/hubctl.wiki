@@ -93,6 +93,7 @@ Cloud-based CI/CD integrations:
 - [[Stack design]] best practices
 - [[Backup]] and restore from snapshot
 - [[Platform]] stack
+- [[Encryption]] applied to state and elaborate files
 
 
 ## Pre-built components
