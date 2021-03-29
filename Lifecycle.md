@@ -1,4 +1,4 @@
-Hub CLI performs lifecycle operations such as `deploy`, `undeploy`, `backup` on stack components by calling implementation provided by the component in a sequence defined in stack manifest. Stack deployment starts with parameters supplied by user. Each component declares required parameters and may produces some outputs. In turn, outputs become parameters for subsequent components.
+Hub CLI performs lifecycle operations such as `deploy`, `undeploy`, `backup` on stack components by calling implementation provided by the component in a sequence defined in stack manifest. Stack deployment starts with parameters supplied by user. Each component declares required parameters and may produce some outputs. In turn, outputs become parameters for subsequent components.
 
 We highly recommend for both deploy and undeploy to be idempotent operation.
 
@@ -100,7 +100,7 @@ lifecycle:
   - s3-bucket
 ```
 
-Failure to deploy optional component is soft error. By default all components are mandatory. Those declared `optional` became optional. If `mandatory` components are specified, then everything else is optional.
+Failure to deploy optional component is soft error. By default, all components are mandatory. Those declared `optional` became optional. If `mandatory` components are specified, then everything else is optional.
 
 ```
 lifecycle:
@@ -131,11 +131,11 @@ When an optional requirement cannot be satisfied for a particular component, the
 Requirements tuning of Base stack will be merged with tuning of derived stack. The following rules are used:
 
 - `requirement` supersedes all prior `requirement:component` - making requirement optional for everyone;
-- `requirement:component` supersedes prior `requirement` - making requirement optional for `component`. There could be multiple declaration for different components;
+- `requirement:component` supersedes prior `requirement` - making requirement optional for `component`. There could be multiple declarations for different components;
 - `:` erase all prior tuning;
 - `requirement:` erase all prior tuning for `requirement`;
 - `:component` erase all prior tuning for `component`;
-- otherwise the entry is appended.
+- otherwise, the entry is appended.
 
 
 ## Undeploy
@@ -206,7 +206,7 @@ During `deploy` following things happens:
   - expression evaluations are performed;
   - cycles become errors;
   - empty parameters become errors until suppressed with `empty: allow`;
-  - all errors and warning are collected and reported.
+  - all errors and warnings are collected and reported.
 2. If there is a state file, then parameters from state are loaded and [merged](https://github.com/agilestacks/hub/blob/master/cmd/hub/state/merge.go#L135) into global state - but only empty (stack) values are replaced (by state values) and warnings are emitted.
 3. The _locked_ set of top-level parameters are never changed after this step.
 
@@ -220,7 +220,7 @@ On each component deploy:
   - unknown empty parameters (without `value:` expression) become errors until suppressed with `empty: allow` at which point their value assigned to empty string.
 2. Component parameters are never sent to top-level scope, but they are written into state file for informational purposes.
 3. `env:` variables are set, then merged on top of OS environ to create process environment for component invocation.
-4. Outputs are collected and put onto global _outputs_ scope - with a qualifier - of the component producing the output `${component:parameter}`. So that when _parameters_ qualifiers are proceed, the `name|qualifier` is searched first and then just plain `name`. Outputs and parameters are processed independently although they looks very similar to the user. Outputs have higher precedence.
+4. Outputs are collected and put onto global _outputs_ scope - with a qualifier - of the component producing the output `${component:parameter}`. So that when _parameters_ qualifiers are processed, the `name|qualifier` is searched first and then just plain `name`. Outputs and parameters are processed independently although they looks very similar to the user. Outputs have higher precedence.
 
 Component-level parameters may reference each other in expressions, top to bottom.
 
@@ -232,8 +232,8 @@ Capturing empty parameter from top-level scope does not require `empty: allow` o
 
 In step (2) above, empty stack parameters are replaced with values from state, if any. This is done for two reasons:
 
-1. In a collaborative environment, my peers may have already introduced a change into stack state - added a new stack-level parameter, for example, but this change is either (a) not yet completelly communicated via version control (Git), or (b) I have no known value to set `fromEnv` variable to. Yet I'd like to make changes (deploy or undeploy) a component that is not related to the change introduced. Thus loading a missing value to proceed is useful in such workflow.
-2. Due to technical errors on my workstation, such as incomplete environment setup, out-of-date source code, etc., I may perform a destructive operation without any indications - by re-deploying a component with optional parameter unset or defaulted to incorrect value.
+1. In a collaborative environment, my peers may have already introduced a change into stack state - added a new stack-level parameter, for example, but this change is either (a) not yet completelly communicated via version control (Git), or (b) I have no known value to set `fromEnv` variable to. Yet I'd like to make changes (deploy or undeploy a component) that are not related to the change introduced. Thus loading a missing value to proceed is useful in such workflow.
+2. Due to technical errors on my workstation, such as incomplete environment setup, out-of-date source code, etc., I may perform a destructive operation without any indication - by re-deploying a component with optional parameter unset or defaulted to incorrect value.
 
 In case the previously set value must be erased, Hub CLI requires this to be specified explicitly by setting stack-level parameter to `<space>`:
 
