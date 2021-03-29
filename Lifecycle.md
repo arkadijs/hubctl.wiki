@@ -227,3 +227,19 @@ Component-level parameters may reference each other in expressions, top to botto
 Set parameter `value: " "` or `empty: allow` to make empty parameter on `hub-component.yaml` level. During template processing and OS environment setup spaces are trimmed, effectively creating an empty substitution.
 
 Capturing empty parameter from top-level scope does not require `empty: allow` on component level. But it might be useful to proceed with deployment when _optional_ upstream component failed thus no outputs were produced.
+
+#### Values from state
+
+In step (2) above, empty stack parameters are replaced with values from state, if any. This is done for two reasons:
+
+1. In a collaborative environment, my peers may have already introduced a change into stack state - added a new stack-level parameter, for example, but this change is either (a) not yet completelly communicated via version control (Git), or (b) I have no known value to set `fromEnv` variable to. Yet I'd like to make changes (deploy or undeploy) a component that is not related to the change introduced. Thus loading a missing value to proceed is useful in such workflow.
+2. Due to technical errors on my workstation, such as incomplete environment setup, out-of-date source code, etc., I may perform a destructive operation without any indications - by re-deploying a component with optional parameter unset or defaulted to incorrect value.
+
+In case the previously set value must be erased, Hub CLI requires this to be specified explicitly by setting stack-level parameter to `<space>`:
+
+```yaml
+- name: component.dex.passwordDb.email
+  value: ' '
+```
+
+This is consistent with apply semantic in Terraform and kubectl for scalar attributes.
