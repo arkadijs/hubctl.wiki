@@ -1,6 +1,3 @@
-# Kustomize extension
-
-
 Provides `deploy` and `undeploy` routines for `kustomize`
 
 ## Prerequisites
