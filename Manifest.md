@@ -51,6 +51,43 @@ components:
 
 `external-dns` component sources are under `./components/external-dns/` directory. Optional `source.git` is to manage updates from upstream with [[Pull extension]].
 
+### Component lifecycle hooks
+
+Sometimes before or after a component deployment, SREs need to perform an action that extends the component and often is environment or context-specific. To achieve that component lifecycle hooks were introduced. This approach allows keeping components KISS and if-less. Please refer to the example below: 
+
+```yaml
+components:
+- name: external-dns
+  hooks:
+  - file: .hub/pre-deploy-hook
+    brief: Some description of my hook
+    errors: ignore
+    triggers:
+    - pre-deploy
+  - file: .hub/post-deploy-hook
+    brief: Some description of my hook
+    triggers:
+    - post-deploy
+  source:
+    dir: components/external-dns
+    git:
+      remote: 'https://github.com/agilestacks/components.git'
+      ref: master
+      subDir: edns
+```
+
+There are 2 hooks in the example: 
+
+* File `pre-deploy-hook` from the `.hub` directory relative to the directory where the Hub manifest file is located (`hub.yaml`) will be executed BEFORE `external-dns` component is deployed. `errors: ignore` means that stack deployment will continue even if there is an error in the hook (it exits with non 0 exit code)
+* File `post-deploy-hook` from the `.hub` directory relative to the directory where the Hub manifest file is located (`hub.yaml`) will be executed AFTER `external-dns` component is deployed. 
+
+Additionally, 
+
+* `triggers` array also supports regular expressions, such as `*-deploy` or `post-*` 
+* All hooks matching the expression will be executed, and hook order from the `hooks` list will be maintained. 
+
+
+
 ### Parameters ambiguity
 
 #### Outputs
