@@ -64,7 +64,7 @@ components:
   hooks:
   - file: .hub/pre-deploy-hook
     brief: Some description of my hook
-    errors: ignore
+    error: ignore
     triggers:
     - pre-deploy
   - file: .hub/post-deploy-hook
@@ -81,7 +81,7 @@ components:
 
 There are 2 hooks in the example: 
 
-* File `pre-deploy-hook` from the `.hub` directory relative to the directory where the Hub manifest file is located (`hub.yaml`) will be executed BEFORE `external-dns` component is deployed. `errors: ignore` means that stack deployment will continue even if there is an error in the hook (it exits with non 0 exit code)
+* File `pre-deploy-hook` from the `.hub` directory relative to the directory where the Hub manifest file is located (`hub.yaml`) will be executed BEFORE `external-dns` component is deployed. `error: ignore` means that stack deployment will continue even if there is an error in the hook (it exits with non 0 exit code)
 * File `post-deploy-hook` from the `.hub` directory relative to the directory where the Hub manifest file is located (`hub.yaml`) will be executed AFTER `external-dns` component is deployed. 
 
 Additionally, 
