@@ -1,4 +1,4 @@
-Hub CLI includes built-in help accessible from command line:
+Hub CTL includes built-in help accessible from the command line:
 
     $ hub help
     $ hub help deploy
