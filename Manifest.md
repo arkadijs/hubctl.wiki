@@ -7,11 +7,9 @@ There are two types of manifest:
 
 See [[Manifest reference]] for details.
 
-
 ## Component manifest
 
 [[Component manifest|Manifest reference#component-manifest]] defines component interface: input parameters, requirements and provides, available lifecycle verbs, templates location, and outputs.
-
 
 ## Stack manifest
 
@@ -21,7 +19,7 @@ See [[Manifest reference]] for details.
 
 `hub.yaml` is placed into top-most directory of the stack and `hub-components.yaml` into top-most directory of the component, for example:
 
-```
+```text
 Root of the Stack
   hub.yaml
   /etc
@@ -53,7 +51,7 @@ components:
 
 ### Component lifecycle hooks
 
-Sometimes before or after a component deployment, SREs need to perform an action that extends the component and often is environment or context-specific. To achieve that component lifecycle hooks were introduced. This approach allows keeping components KISS and if-less. Please refer to the example below: 
+Sometimes before or after a component deployment, SREs need to perform an action that extends the component and often is environment or context-specific. To achieve that component lifecycle hooks were introduced. This approach allows keeping components KISS and if-less. Please refer to the example below:
 
 ```yaml
 components:
@@ -76,17 +74,15 @@ components:
       subDir: edns
 ```
 
-There are 2 hooks in the example: 
+There are 2 hooks in the example:
 
-* File `pre-deploy-hook` from the `.hub` directory relative to the directory where the Hub manifest file is located (`hub.yaml`) will be executed BEFORE `external-dns` component is deployed. `error: ignore` means that stack deployment will continue even if there is an error in the hook (it exits with non 0 exit code)
-* File `post-deploy-hook` from the `.hub` directory relative to the directory where the Hub manifest file is located (`hub.yaml`) will be executed AFTER `external-dns` component is deployed. 
+- File `pre-deploy-hook` from the `.hub` directory relative to the directory where the Hub manifest file is located (`hub.yaml`) will be executed BEFORE `external-dns` component is deployed. `error: ignore` means that stack deployment will continue even if there is an error in the hook (it exits with non 0 exit code)
+- File `post-deploy-hook` from the `.hub` directory relative to the directory where the Hub manifest file is located (`hub.yaml`) will be executed AFTER `external-dns` component is deployed.
 
-Additionally, 
+Additionally,
 
-* `triggers` array also supports regular expressions, such as `*-deploy` or `post-*` 
-* All hooks matching the expression will be executed, and hook order from the `hooks` list will be maintained. 
-
-
+- `triggers` array also supports regular expressions, such as `*-deploy` or `post-*`
+- All hooks matching the expression will be executed, and hook order from the `hooks` list will be maintained.
 
 ### Parameters ambiguity
 
@@ -123,11 +119,9 @@ parameters:
 
 The component `<name>` first looks for parameters that are qualified with `component: <name>`, then _global_ parameters space.
 
-
 ## Manifest composition
 
 `hub.yaml.elaborate` manifest is composed by joining `hub.yaml` and `hub-component.yaml` files with [YAML] delimiter literal `---\n`. Thus the first document in the `hub.yaml.elaborate` is special.
-
 
 ## Requirements
 
@@ -160,7 +154,6 @@ provides:
 
 The requires and provides are arbitrary literals. It could be the name of a product installed or generic capability e.g. `ingress`.
 
-
 ## Components
 
 Components are building blocks of a stack. There could be multiple instances of the same component in the stack:
@@ -178,7 +171,6 @@ components:
   source:
     dir: components/ecr
 ```
-
 
 ## Parameters
 
@@ -206,7 +198,7 @@ parameters:
 
 Native YAML syntax could be used to short-circuit nested declarations. The above is effectively flattened into list of parameters:
 
-```
+```text
 cloud.kind
 cloud.account
 cloud.regions
@@ -234,7 +226,6 @@ Parameters that are environment specific and managed with [`.envrc`](https://dir
 
 Parameter value could be read from file `fromFile: config/stage/password`.
 
-
 ## Outputs
 
 Outputs are scalar or structured values produced by component or stack.
@@ -249,7 +240,6 @@ outputs:
 ### Securing outputs
 
 Output could be a secret that should not be leaked to deployment log. Such outputs could be captured with `hub util otp` one-time pad or read from a file.
-
 
 ## Lifecycle
 
@@ -273,7 +263,6 @@ lifecycle:
 
 `readyCondition` specifies additional checks that must complete successfully within `waitSeconds` duration for stack deployment to succeed.
 
-
 ## Well-known parameters
 
 _(a feature subject to removal)_
@@ -293,6 +282,5 @@ parameters:
   description: ...
   default: us-east-2
 ```
-
 
 [YAML]: https://en.wikipedia.org/wiki/YAML

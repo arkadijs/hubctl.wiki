@@ -1,9 +1,11 @@
 Stack developer has an option to compose stacks by including existing stack into a new stack as a base, by specifying `fromStack: <filesystem directory>` under top-level `meta` in the manifest:
 
-    meta:
-      name: dev
-      brief: Development version of infra
-      fromStack: ../infra
+```yaml
+meta:
+    name: dev
+    brief: Development version of infra
+    fromStack: ../infra
+```
 
 Hub CLI `elaborate` command process the declaration by searching local filesystem for directory of the specified name.
 
@@ -22,17 +24,20 @@ Parameters are merged in order as usual - `params.yaml` files are processed from
 For example:
 
 `k8s-aws` stack with
+
 - hub.yaml
 - params.yaml
 - fine-tuning.yaml
 
 `k8s-aws-with-monitoring` stack with `fromStack: ../k8s-aws` under directory `monitoring/`
+
 - hub.yaml
 - params.yaml
 - params-prod.yaml
 - params-dev.yaml
 
 `dev-stack` stack with `fromStack: ../monitoring`
+
 - hub.yaml
 - params.yaml
 - params-prod.yaml
@@ -40,10 +45,12 @@ For example:
 
 After performing `elaborate`:
 
-    $ cd dev-stack &&
-        hub elaborate hub.yaml params.yaml params-$ENV.yaml
+```shell
+cd dev-stack
+hub elaborate hub.yaml params.yaml params-$ENV.yaml
+```
 
-... the result is a flat `hub.yaml.elaborate` that could be deployed with `deploy`. Parameters files merge order for `ENV=dev`:
+the result is a flat `hub.yaml.elaborate` that could be deployed with `deploy`. Parameters files merge order for `ENV=dev`:
 
 1. k8s-aws/params.yaml
 2. monitoring/params.yaml

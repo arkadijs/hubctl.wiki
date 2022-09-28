@@ -2,19 +2,21 @@ Hub CLI performs lifecycle operations such as `deploy`, `undeploy`, `backup` on 
 
 We highly recommend for both deploy and undeploy to be idempotent operation.
 
-
 ## Elaborate
 
 Execution of lifecycle operation requires _elaborate_-d manifest `hub.yaml.elaborate` which is an assembly of `hub.yaml` stack and `hub-component.yaml` components manifests with some transformation applied to parameters, usually declared in `params*.yaml`. See [[Manifest]] and [[Manifest reference]] for details.
 
-    $ hub elaborate hub.yaml params.yaml -o hub.yaml.elaborate
-
+```shell
+hub elaborate hub.yaml params.yaml -o hub.yaml.elaborate
+```
 
 ## Deploy
 
 After `hub.yaml.elaborate` is created:
 
-    $ hub deploy hub.yaml.elaborate -e NAME=stage
+```shell
+hub deploy hub.yaml.elaborate -e NAME=stage
+```
 
 Components will be deployed in sequence: templates are formatted, OS environment variables are exported, component implementation is called, outputs are parsed and stored into state, state file is persisted; then next component is processed until `order` is exhausted. On error Hub CLI will stop, until forced with `-f / --force`. With `-d / --debug`  it will additionally show parameters values and outputs captured.
 
@@ -33,7 +35,7 @@ Implementations for 2-6 are provided by Hub CLI [[Deployment extensions]].
 
 Outputs capture are historically tailored to Terraform format, but anything including `echo` will do:
 
-```
+```text
 Outputs:
 vpc = vpc-123456
 role_arn = arn:aws:iam:...
@@ -43,11 +45,11 @@ secrets = <one-time pad gibberish>
 
 Multiple `Output:` blocks are supported.
 
-###  Requires
+### Requires
 
 Before component implementation is invoked, Hub CLI verifies that each requirement declared in `requires` is either provided by external means - by the environment or [[platform|Platform]] stack, or is short-circuited to in-stack `provides` of component prior in the sequence.
 
-####  Kubernetes
+#### Kubernetes
 
 Kubernetes requirement has as special meaning to Hub CLI. When `requires: kubernetes` is encountered, Hub CLI will check if `${dns.domain}` Kubeconfig context exists. If not, then Hub CLI will create one by using `dns.domain`, `kubernetes.api.*` stack parameters or component outputs.
 
@@ -57,7 +59,7 @@ Hub CLI parameter `hub.provides` and `HUB_PROVIDES` env var exports a space-sepa
 
 Component may declare `provides` in `hub-component.yaml`. Additionally, _dynamic provides_ could be sent as outputs:
 
-```
+```text
 Outputs:
 provides = tls-ingress daemonset-ingress
 <empty line>
@@ -75,8 +77,10 @@ Component state `deployed` or `error` is written into [[state|State reference]] 
 
 `hub invoke` could be used to call component verbs other than `deploy`, `undeploy`, and `backup`. For example:
 
-    $ hub invoke vault unseal
-    $ hub invoke vault connect
+```shell
+hub invoke vault unseal
+hub invoke vault connect
+```
 
 The implementation for `unseal` will be searched and invoked; templates are processed and OS environment variables are set according to component manifest.
 
@@ -94,7 +98,7 @@ A list of well known `requires` are built into Hub CLI. Such requirements could 
 
 A component might be declared _optional_ on stack level
 
-```
+```yaml
 lifecycle:
   optional:
   - s3-bucket
@@ -102,7 +106,7 @@ lifecycle:
 
 Failure to deploy optional component is soft error. By default, all components are mandatory. Those declared `optional` became optional. If `mandatory` components are specified, then everything else is optional.
 
-```
+```yaml
 lifecycle:
   mandatory:
   - kubernetes
@@ -137,16 +141,13 @@ Requirements tuning of Base stack will be merged with tuning of derived stack. T
 - `:component` erase all prior tuning for `component`;
 - otherwise, the entry is appended.
 
-
 ## Undeploy
 
 Undeploy is very similar to deploy, except outputs are not captured and only component status - `undeployed` or `error` +log is written into state.
 
-
 ## Backup
 
 Components that export `backup` verb are subject for `hub backup` processing. See [[Backup]].
-
 
 ## Parameters evolution
 
@@ -181,11 +182,12 @@ The files will be parsed and parameters will be arranged by `hub elaborate` in f
 
 `hub-component.yaml` `kind: user` parameters (1) are brought to the top level - first document of `hub.yaml.elaborate` with a `component` qualifier.
 
-Parameters from (1), (2) to (7) are [merged](https://github.com/agilestacks/hub/blob/master/cmd/hub/compose/elaborate.go#L662) in the order specified:
+Parameters from (1), (2) to (7) are [merged](https://github.com/epam/hubctl/blob/master/cmd/hub/compose/elaborate.go#L662) in the order specified:
 
 1. `kind: user` takes priority over `kind: tech`.
 2. `value`, `default`, `fromEnv`, `env`, and `brief` are overwritten.
 3.  In case top-level parameter - ie. from `hub.yaml` or `params*.yaml` has no `component` qualifier, then `elaborate` **additionally** checks for all previously encountered parameters of the same name **with** a qualifier, then do merge into those. This is the reason for the following in `hub.yaml.elaborate`:
+
 ```yaml
 - name: component.auth-service.authApiSecret
   kind: user
@@ -200,22 +202,22 @@ Parameters from (1), (2) to (7) are [merged](https://github.com/agilestacks/hub/
 
 During `deploy` following things happens:
 
-1. Top-level parameters are [locked](https://github.com/agilestacks/hub/blob/master/cmd/hub/parameters/eval.go#L29):
+1. Top-level parameters are [locked](https://github.com/epam/hubctl/blob/master/cmd/hub/parameters/eval.go#L29):
   - `kind: user` parameters with no values are fetched from `fromEnv` (if any) or asked on the terminal (if stdin is a TTY);
   - `default` values are substituted;
   - expression evaluations are performed;
   - cycles become errors;
   - empty parameters become errors until suppressed with `empty: allow`;
   - all errors and warnings are collected and reported.
-2. If there is a state file, then parameters from state are loaded and [merged](https://github.com/agilestacks/hub/blob/master/cmd/hub/state/merge.go#L135) into global state - but only empty (stack) values are replaced (by state values) and warnings are emitted.
+2. If there is a state file, then parameters from state are loaded and [merged](https://github.com/epam/hubctl/blob/master/cmd/hub/state/merge.go#L135) into global state - but only empty (stack) values are replaced (by state values) and warnings are emitted.
 3. The _locked_ set of top-level parameters are never changed after this step.
 
 Top-level parameters can reference each other via expressions.
 
 On each component deploy:
 
-1. Parameters are [expanded](https://github.com/agilestacks/hub/blob/master/cmd/hub/parameters/eval.go#L100):
-  - parameters with no values are [searched](https://github.com/agilestacks/hub/blob/master/cmd/hub/parameters/eval.go#L229) in the top-level scope taking in account `component` and `depends` qualifiers;
+1. Parameters are [expanded](https://github.com/epam/hubctl/blob/master/cmd/hub/parameters/eval.go#L100):
+  - parameters with no values are [searched](https://github.com/epam/hubctl/blob/master/cmd/hub/parameters/eval.go#L229) in the top-level scope taking in account `component` and `depends` qualifiers;
   - expression evaluations are performed;
   - unknown empty parameters (without `value:` expression) become errors until suppressed with `empty: allow` at which point their value assigned to empty string.
 2. Component parameters are never sent to top-level scope, but they are written into state file for informational purposes.

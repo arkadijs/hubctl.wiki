@@ -7,5 +7,4 @@ Protecting `hub.yaml.elaborate` and `hub.yaml.state` files is critical to mainta
 
 In case you're using [Mozilla SOPS], then cloud KMS keys are the same as for `SOPS_KMS_ARN`, `SOPS_AZURE_KEYVAULT_URLS`, or `SOPS_GCP_KMS_IDS`.
 
-
 [Mozilla SOPS]: https://github.com/mozilla/sops

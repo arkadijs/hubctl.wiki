@@ -1,13 +1,3 @@
-# Hub CTL on Windows
-
-Compared to it's Unix counterparts that are fully functional the Windows `hub.exe` binary is limited mostly to `hub api` subset of commands to interact with SuperHub API. SuperHub can do everything the CLI can do - and more, yet it happens in the cloud and tailored more to actual provisioning of environments, while local workflow with CLI is more convenient for development of software components.
-
-In case you're working from a Windows machine there are three major options to choose from:
-
-1. Use native `hub.exe` binary to access SuperHub API to interact with `controlplane.agilestacks.io` from command-line.
-2. Use [Windows Subsystem for Linux] to work from an environment that closely resembles Linux to access full Hub CTL capabilities.
-3. Use [Docker Desktop](https://docs.docker.com/desktop/) to run [agilestacks/toolbox] that contains Hub CTL and various tools such as Terraform, kubectl, Helm, jq, AWS CLI, Vault, etc.
-
 ## Native hub.exe
 
 This is the easiest option in case you just want to call Hub CTL from command-line.

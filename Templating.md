@@ -21,7 +21,7 @@ templates:
 
 A non-recursive glob search is performed on `files` and `directories`. `files` may include directory. Either `directory` or `files` must be specified. The example above will match following files relative to component's root:
 
-```
+```text
 config/*.template
 app/config/*.template
 terraform/*.tf.template
@@ -37,13 +37,11 @@ A simple syntax where parameter name for substitution is included between curly 
 
 Substitution may include encoding function `${param/encoding}` where `encoding` is one of:  `json`, `yaml`, `bcrypt`, `base64`. Multiple encodings are supported, processed in the order above: `${component.dex.passwordDb.password/bcrypt/base64}`.
 
-
 ## Mustache
 
 Set `kind: mustache`.
 
 Parameter name enclosed in `{{}}`. Because of conflict with `.` special meaning in mustache, it must be replaced with `_`, for example `{{component_cert-manager_issuerEmail}}`.
-
 
 ## Golang
 
@@ -52,7 +50,6 @@ Set `kind: go`.
 Full-featured [Golang templates] with `-` in parameter name replaced with `_`, for example `{{component.cert_manager.issuerEmail}}`.
 
 [Sprig] functions are available.
-
 
 [Golang templates]: https://golang.org/pkg/text/template/
 [Sprig]: http://masterminds.github.io/sprig/

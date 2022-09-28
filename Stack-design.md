@@ -28,7 +28,7 @@ parameters:
 
 1. `<component>` is origin from `components/<component>` of Agile Stacks components Git repo.
 2. `<component-name>` is the name of the component in the stack (pg1) - same as `${hub.componentName}`:
-```
+```yaml
 components:
 - name: pg1
   source:
@@ -38,13 +38,11 @@ components:
 
 For Terraform-based components the shared state is stored as `s3://state-bucket/<domain>/<component>/<component-name>/terraform.tfstate`.
 
-
 ## Stack
 
 1. Bind stack instance specific parameters to environment variables via `fromEnv:` so that stack template could be deployed multiple times, and parameterized via environment.
 2. Avoid `fromEnv: TF_VAR_*`.
 3. Avoid setting `env:` - the parameters must be exported by each component in component specific way. This is actually currently disabled by Hub CLI.
-
 
 ## Envrc
 

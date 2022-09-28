@@ -2,16 +2,18 @@ In case you have no `base.tld` domain in your AWS or Azure account, or you don't
 
 The subdomain is valid for 72h and could be refreshed manually:
 
-    $ hub configure -r <cloud> --dns-update
+```shell
+hub configure -r <cloud> --dns-update
+```
 
 `<cloud>` is one of `aws`, `azure`, `gcp`.
 
-```
+```text
 Bubble DNS parameters:
   --dns-update  Request to update DNS registration
 
   New DNS record request:
-    --parent-domain       Parent domain for stack (defaults to: bubble.superhub.io)
+    --parent-domain       Parent domain for stack (defaults to: epam.devops.delivery)
 
   Request to update DNS record:
     --domain-name         Previously issued DNS name

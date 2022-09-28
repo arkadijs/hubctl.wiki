@@ -4,7 +4,6 @@ Hub CTL is stack composition and lifecycle tool:
 
 - template and stack creation, stack deploy / undeploy / backup lifecycle;
 - stack and component parameters, output variables, and state;
-- management of templates, stacks, components on SuperHub Control Plane (optional).
 
 ## Rationale
 
@@ -55,7 +54,7 @@ Components are [[deployed|Lifecycle]] in sequence. Outputs of components become 
 - [[GCP extension]]
 - [[Kubernetes extension]]
 - [[Env extension]]
-- [[Bubble DNS]] domain under `bubble.superhub.io`
+- [[Bubble DNS]] domain under `epam.devops.delivery`
 - [[Pull extension]]
 
 [[Deployment extensions]]:

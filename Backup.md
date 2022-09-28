@@ -13,16 +13,18 @@ Backups are managed by command `backup`. There are 2 sub-commands:
 
 Result of the backup is a _backup bundle_.
 
-    hub backup create hub.yaml.elaborate [-s hub.yaml.state] \
-        [-o bundle.yaml,s3://...] \
-        [--json] \
-        [-c component] \
-        [--allow-partial] \
-        [-y / --dry]
+```text
+hub backup create hub.yaml.elaborate [-s hub.yaml.state] \
+    [-o bundle.yaml,s3://...] \
+    [--json] \
+    [-c component] \
+    [--allow-partial] \
+    [-y / --dry]
+```
 
 Each stack component that supports `backup` verb is invoked. Outputs are captured:
 
-```
+```text
 Outputs:
 
 component.postgresql.rds.snapshot = friday
@@ -88,11 +90,13 @@ If there is no snapshot defined, then variable content is empty string - that is
 
 Backup bundle should be converted into parameters file before use with `deploy`:
 
-    hub backup unbundle bundle.yaml,s3://... [bundle2.yaml ...] \
-        [-o restore-params.yaml,s3://...] \
-        [-r / --rename pg1:postgresql,pg2:postgresql-rds]
-        [-e / --erase etcd,vault]
-        [-i / --include-only postgresql,postgresql-rds]
+```text
+hub backup unbundle bundle.yaml,s3://... [bundle2.yaml ...] \
+    [-o restore-params.yaml,s3://...] \
+    [-r / --rename pg1:postgresql,pg2:postgresql-rds]
+    [-e / --erase etcd,vault]
+    [-i / --include-only postgresql,postgresql-rds]
+```
 
 The `unbundle` sub-command will unroll backup bundles into `params.yaml` (or to stdout):
 
@@ -119,4 +123,6 @@ To select specific components from the backup bundle (by name) use `--erase` or 
 
 Templating engine has `unbase64` parameter formatting option. Assuming `component.vault.app-roles` parameter's content is base64-encoded YAML file, it can be recreated by creating a template file with following content:
 
-    ${component.vault.app-roles/unbase64}
+```text
+${component.vault.app-roles/unbase64}
+```

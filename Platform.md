@@ -2,7 +2,9 @@ Platform stack `outputs` and `provides` could be used to parameterize another st
 
 The integration point is `elaborate`:
 
-    $ hub elaborate hub.yaml -o hub.yaml.elaborate -s platform.yaml.state
+```shell
+hub elaborate hub.yaml -o hub.yaml.elaborate -s platform.yaml.state
+```
 
 `hub.yaml` unset parameters and unsatisfied requirements will be populated by values from `platform.yaml.state`.
 

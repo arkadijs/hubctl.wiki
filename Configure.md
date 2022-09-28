@@ -26,7 +26,7 @@ The result will be saved into `.hub/env/<domain>.env` and a symlink `.env` point
 
 `inventory-configmap` `deploy.after` hook saves essential information about the stack into `kube-system/superhub` configmap for `hub show`.
 
-```
+```text
 Usage:
   hub configure -f hub.yaml <parameters>
 

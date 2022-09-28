@@ -19,10 +19,11 @@ components:
 
 Use `hub pull` to add and update subtrees:
 
-    $ hub pull
-    $ hub pull -c tls-host-controller
-    $ hub pull --show
-    $ hub pull --help
-
+```shell
+hub pull
+hub pull -c tls-host-controller
+hub pull --show
+hub pull --help
+```
 
 [Git substree]: https://www.atlassian.com/git/tutorials/git-subtree

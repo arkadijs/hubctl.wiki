@@ -19,7 +19,7 @@ Hub CLI checks for presence of the tool and min version. A warning is emitted if
 
 A cloud-native component that creates cloud resources yet can do it on more than one type of cloud may specify multiple clouds in `requires`:
 
-```
+```yaml
 requires:
 - aws
 - azure

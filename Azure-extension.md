@@ -4,7 +4,7 @@
 - DNS domain for the stack is created in Azure DNS;
 - the domain is linked with NS records to the base domain or to [[Bubble DNS]].
 
-```
+```text
 Azure parameters:
   --azure-region                Azure Region (defaults to value from: AZURE_REGION, AZURE_DEFAULTS_LOCATION)
   --azure-resource-group        Azure Resource Group (defaults to value from: AZURE_RESOURCE_GROUP_NAME, AZURE_DEFAULTS_GROUP)
@@ -18,6 +18,6 @@ Azure parameters:
   --prefer-local                Save deployment state locally only
 ```
 
-If you don't specify `--domain-name` then a `*.bubble.superhub.io` [[Bubble DNS]] domain will be obtained.
+If you don't specify `--domain-name` then a `*.epam.devops.delivery` [[Bubble DNS]] domain will be obtained.
 
 If you specify a domain name `--domain-name <stack>.base.tld` and `base.tld` is in another Azure account, then also specify `--base-domain-*`.

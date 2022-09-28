@@ -6,9 +6,9 @@ File `kustomize.yaml` should exist in the component root directory
 
 ### Required Environment Variables
 
-Following environment variables should be defined in `hub-component.yaml` 
+Following environment variables should be defined in `hub-component.yaml`
 
-* `DOMAIN_NAME`: usually derived from `dns.domain` parameter
+* `HUB_DOMAIN_NAME`: usually derived from `dns.domain` parameter
 * `NAMESPACE`: target namespace for component
 
 ### Required Tools
@@ -36,13 +36,8 @@ Same logic (see above) for undeploy applies for all CustomResourceDefinitions de
 ### Special case for Namespaces
 
 `deploy` script will create a namespace (if it doesn't exist). If `kustomize` script will declare a namespace creation. Then this operation will be ignored. Custom label or annotations should be supplied as one of
-  * `pre-deploy` script
-  * patch in `kustomize.yaml`
+
+* `pre-deploy` script
+* patch in `kustomize.yaml`
 
 > `undeploy` script won't delete namespace (To preserve resoruces created after deployment of the component)
-
-## TODOS
-
-- [ ] enable support for `kustomize.json`
-- [ ] enable support for `crds/*.json`
-- [ ] add directives for CRDs to retain or delete if defined in `kustomize` file
