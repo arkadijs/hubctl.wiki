@@ -1,4 +1,4 @@
-In case you have no `base.tld` domain in your AWS or Azure account, or you don't want to put your stack under a subdomain of that, then you could have a subdomain under `bubble.superhub.io`, for example `ancient-conway-319.bubble.superhub.io`. The is the default `configure` behavior if no `--domain-name` is specified.
+In case you have no `base.tld` domain in your AWS or Azure account, or you don't want to put your stack under a subdomain of that, then you could have a subdomain under `epam.devops.delivery`, for example, `ancient-conway-319.epam.devops.delivery`. This is the default `configure` behavior if no `--domain-name` is specified.
 
 The subdomain is valid for 72h and could be refreshed manually:
 
