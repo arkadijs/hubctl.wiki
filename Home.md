@@ -71,7 +71,7 @@ Cloud-based CI/CD integrations:
 ## References
 
 - [[Manifest reference]]
-- [[CLI reference]]
+- [[CTL reference]]
 - [[State reference]]
 - [[Well-known requirements]]
 
