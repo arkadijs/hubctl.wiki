@@ -1,4 +1,4 @@
-There is a number of well-known requirement recognized by Hub CLI. Requirement must by requested via `requires:` in `hub.yaml` or `hub-component.yaml`. There usually no need to repeat requirements on `hub.yaml` level as `elaborate` will propagate unsatisfied requirements from `hub-component.yaml`-s to the top level.
+There is a number of well-known requirement recognized by Hub CTL. Requirement must by requested via `requires:` in `hub.yaml` or `hub-component.yaml`. There usually no need to repeat requirements on `hub.yaml` level as `elaborate` will propagate unsatisfied requirements from `hub-component.yaml`-s to the top level.
 
 ## Tools
 
@@ -9,7 +9,7 @@ There is a number of well-known requirement recognized by Hub CLI. Requirement m
 - etcd (etcdctl)
 - vault
 
-Hub CLI checks for presence of the tool and min version. A warning is emitted if version is lower than built into Hub CLI.
+Hub CTL checks for presence of the tool and min version. A warning is emitted if version is lower than built into Hub CTL.
 
 ## Clouds
 
@@ -26,8 +26,8 @@ requires:
 - gcp
 ```
 
-At runtime, Hub CLI will check the environment to guess what clouds are available. If cloud credentials cannot be found, then cloud is not enabled and requirement is skipped. Also see `hub deploy --clouds`.
+At runtime, Hub CTL will check the environment to guess what clouds are available. If cloud credentials cannot be found, then cloud is not enabled and requirement is skipped. Also see `hubctl deploy --clouds`.
 
 ## Kubernetes
 
-`kubernetes` requirement is a special case. When it is encountered Hub CLI will check if `${dns.domain}` Kubeconfig context exists by calling `kubectl`. If it doesn't exists, then Hub CLI will create one by using `dns.domain`, `kubernetes.api.*` stack parameters or component outputs.
+`kubernetes` requirement is a special case. When it is encountered Hub CTL will check if `${dns.domain}` Kubeconfig context exists by calling `kubectl`. If it doesn't exists, then Hub CTL will create one by using `dns.domain`, `kubernetes.api.*` stack parameters or component outputs.

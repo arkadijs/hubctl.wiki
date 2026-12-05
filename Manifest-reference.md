@@ -11,12 +11,12 @@ Component manifest:
 
 - meta: name, description, version, etc.
 - requires and provides
-- lifecycle: verbs, fine-tuning for Hub CLI
+- lifecycle: verbs, fine-tuning for Hub CTL
 - parameters: inputs, defaults, mapping to OS environment
 - component outputs
 - templates: where are the templates
 
-Hub CLI `elaborate` verifies manifests according to the [schema](https://github.com/epam/hubctl/blob/master/meta/manifest.schema.json).
+Hub CTL `elaborate` verifies manifests according to the [schema](https://github.com/epam/hubctl/blob/master/meta/manifest.schema.json).
 
 For high-level introduction see [[Manifest]].
 
@@ -46,7 +46,7 @@ components:
 - name: storage-class
   source:
     dir: components/storage-class
-    git:  # optional, to maintain `dir` as subtree of the Git repo with `hub pull`
+    git:  # optional, to maintain `dir` as subtree of the Git repo with `hubctl pull`
       remote: 'https://github.com/agilestacks/components.git'
       ref: master
       subDir: storage-class
@@ -154,7 +154,7 @@ parameters:
   fromEnv: AWS_REGION  # capture user parameter value from OS environment
   # read from file
   fromFile: config/secret
-  # a special case to read file pointed by OS env var `ENV` or `hub deploy -e ENV=...`
+  # a special case to read file pointed by OS env var `ENV` or `hubctl deploy -e ENV=...`
   # this is not an expression, only $ as first character triggers redirection
   fromFile: $ENV
 
@@ -198,7 +198,7 @@ outputs:
 
 ### Extensions
 
-This section is used by [Hub CLI extensions]. Hub CLI will verify the structure of this block but will ignore it.
+This section is used by [Hub CTL extensions]. Hub CTL will verify the structure of this block but will ignore it.
 
 ```yaml
 extensions:
@@ -252,7 +252,7 @@ provides:
 
 ```yaml
 lifecycle:
-  verbs:  # add custom verbs for `hub invoke`
+  verbs:  # add custom verbs for `hubctl invoke`
   - deploy
   - undeploy
   bare: true  # set to allow components without deploy or undeploy implementation
@@ -315,5 +315,5 @@ templates:
     - helm/values*.yaml.gotemplate
 ```
 
-[Hub CLI extensions]: https://github.com/epam/hub-extensions
+[Hub CTL extensions]: https://github.com/epam/hub-extensions
 [CEL]: https://github.com/google/cel-go

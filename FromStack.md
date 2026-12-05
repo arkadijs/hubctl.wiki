@@ -7,11 +7,11 @@ meta:
     fromStack: ../infra
 ```
 
-Hub CLI `elaborate` command process the declaration by searching local filesystem for directory of the specified name.
+Hub CTL `elaborate` command process the declaration by searching local filesystem for directory of the specified name.
 
 The content of the parent stack directory must contain `hub.yaml`, and, optionally, `params.yaml` and `params-<ENV>.yaml` where `ENV` is a content of `ENV` OS environment variable. Parent stack's `hub.yaml` may in turn refer to another grandparent stack via `fromStack` declaration, and so on.
 
-`hub.yaml` manifests are merged by `hub elaborate` as follows:
+`hub.yaml` manifests are merged by `hubctl elaborate` as follows:
 
 1. `meta` is taken from the last stack in order - the child stack. If there are multiple `source` declarations, then the last one wins.
 2. `components` are merged - component with the same name gets `source` set to the last stack in order.
@@ -47,7 +47,7 @@ After performing `elaborate`:
 
 ```shell
 cd dev-stack
-hub elaborate hub.yaml params.yaml params-$ENV.yaml
+hubctl elaborate hub.yaml params.yaml params-$ENV.yaml
 ```
 
 the result is a flat `hub.yaml.elaborate` that could be deployed with `deploy`. Parameters files merge order for `ENV=dev`:

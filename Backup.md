@@ -1,4 +1,4 @@
-Hub CLI organize stack backup as a new verb - `backup`, and restore from backup is performed as integral part of new stack deployment. Ie. there is no separate `restore` verb on deployed stack but there is `backup` verb. Alternatively, `invoke` could be used to re-apply snapshot in-place.
+Hub CTL organize stack backup as a new verb - `backup`, and restore from backup is performed as integral part of new stack deployment. Ie. there is no separate `restore` verb on deployed stack but there is `backup` verb. Alternatively, `invoke` could be used to re-apply snapshot in-place.
 
 Actual backup and restore implementation is delegated to components. Component `backup` verb emits _outputs_ that are arbitrary `name = value` strings. Outputs are passed to the component as parameters during `deploy`, then component decides - due to presence of a non-empty parameter(s) that a restore must be performed.
 
@@ -14,7 +14,7 @@ Backups are managed by command `backup`. There are 2 sub-commands:
 Result of the backup is a _backup bundle_.
 
 ```text
-hub backup create hub.yaml.elaborate [-s hub.yaml.state] \
+hubctl backup create hub.yaml.elaborate [-s hub.yaml.state] \
     [-o bundle.yaml,s3://...] \
     [--json] \
     [-c component] \
@@ -91,7 +91,7 @@ If there is no snapshot defined, then variable content is empty string - that is
 Backup bundle should be converted into parameters file before use with `deploy`:
 
 ```text
-hub backup unbundle bundle.yaml,s3://... [bundle2.yaml ...] \
+hubctl backup unbundle bundle.yaml,s3://... [bundle2.yaml ...] \
     [-o restore-params.yaml,s3://...] \
     [-r / --rename pg1:postgresql,pg2:postgresql-rds]
     [-e / --erase etcd,vault]

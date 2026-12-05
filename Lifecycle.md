@@ -1,4 +1,4 @@
-Hub CLI performs lifecycle operations such as `deploy`, `undeploy`, `backup` on stack components by calling implementation provided by the component in a sequence defined in stack manifest. Stack deployment starts with parameters supplied by user. Each component declares required parameters and may produce some outputs. In turn, outputs become parameters for subsequent components.
+Hub CTL performs lifecycle operations such as `deploy`, `undeploy`, `backup` on stack components by calling implementation provided by the component in a sequence defined in stack manifest. Stack deployment starts with parameters supplied by user. Each component declares required parameters and may produce some outputs. In turn, outputs become parameters for subsequent components.
 
 We highly recommend for both deploy and undeploy to be idempotent operation.
 
@@ -7,7 +7,7 @@ We highly recommend for both deploy and undeploy to be idempotent operation.
 Execution of lifecycle operation requires _elaborate_-d manifest `hub.yaml.elaborate` which is an assembly of `hub.yaml` stack and `hub-component.yaml` components manifests with some transformation applied to parameters, usually declared in `params*.yaml`. See [[Manifest]] and [[Manifest reference]] for details.
 
 ```shell
-hub elaborate hub.yaml params.yaml -o hub.yaml.elaborate
+hubctl elaborate hub.yaml params.yaml -o hub.yaml.elaborate
 ```
 
 ## Deploy
@@ -15,10 +15,10 @@ hub elaborate hub.yaml params.yaml -o hub.yaml.elaborate
 After `hub.yaml.elaborate` is created:
 
 ```shell
-hub deploy hub.yaml.elaborate -e NAME=stage
+hubctl deploy hub.yaml.elaborate -e NAME=stage
 ```
 
-Components will be deployed in sequence: templates are formatted, OS environment variables are exported, component implementation is called, outputs are parsed and stored into state, state file is persisted; then next component is processed until `order` is exhausted. On error Hub CLI will stop, until forced with `-f / --force`. With `-d / --debug`  it will additionally show parameters values and outputs captured.
+Components will be deployed in sequence: templates are formatted, OS environment variables are exported, component implementation is called, outputs are parsed and stored into state, state file is persisted; then next component is processed until `order` is exhausted. On error Hub CTL will stop, until forced with `-f / --force`. With `-d / --debug`  it will additionally show parameters values and outputs captured.
 
 Implementation search precedence:
 
@@ -29,7 +29,7 @@ Implementation search precedence:
 5. Skaffold by `skaffold.yaml`, `skaffold.yaml.template`, `skaffold.yaml.gotemplate`
 6. Terraform by `*.tf` or `*.tf.*`
 
-Implementations for 2-6 are provided by Hub CLI [[Deployment extensions]].
+Implementations for 2-6 are provided by Hub CTL [[Deployment extensions]].
 
 ### Outputs
 
@@ -47,15 +47,15 @@ Multiple `Output:` blocks are supported.
 
 ### Requires
 
-Before component implementation is invoked, Hub CLI verifies that each requirement declared in `requires` is either provided by external means - by the environment or [[platform|Platform]] stack, or is short-circuited to in-stack `provides` of component prior in the sequence.
+Before component implementation is invoked, Hub CTL verifies that each requirement declared in `requires` is either provided by external means - by the environment or [[platform|Platform]] stack, or is short-circuited to in-stack `provides` of component prior in the sequence.
 
 #### Kubernetes
 
-Kubernetes requirement has as special meaning to Hub CLI. When `requires: kubernetes` is encountered, Hub CLI will check if `${dns.domain}` Kubeconfig context exists. If not, then Hub CLI will create one by using `dns.domain`, `kubernetes.api.*` stack parameters or component outputs.
+Kubernetes requirement has as special meaning to Hub CTL. When `requires: kubernetes` is encountered, Hub CTL will check if `${dns.domain}` Kubeconfig context exists. If not, then Hub CTL will create one by using `dns.domain`, `kubernetes.api.*` stack parameters or component outputs.
 
 ### Provides
 
-Hub CLI parameter `hub.provides` and `HUB_PROVIDES` env var exports a space-separated list of currently known provides to the component.
+Hub CTL parameter `hub.provides` and `HUB_PROVIDES` env var exports a space-separated list of currently known provides to the component.
 
 Component may declare `provides` in `hub-component.yaml`. Additionally, _dynamic provides_ could be sent as outputs:
 
@@ -71,15 +71,15 @@ If `lifecycle.bare: true` is set then missing `deploy` / `undeploy` implementati
 
 ### State
 
-Component state `deployed` or `error` is written into [[state|State reference]] file. If component error-ed then log is also saved. State file can be examined by `hub explain [--op-log].
+Component state `deployed` or `error` is written into [[state|State reference]] file. If component error-ed then log is also saved. State file can be examined by `hubctl explain [--op-log].
 
 ### Invoke
 
-`hub invoke` could be used to call component verbs other than `deploy`, `undeploy`, and `backup`. For example:
+`hubctl invoke` could be used to call component verbs other than `deploy`, `undeploy`, and `backup`. For example:
 
 ```shell
-hub invoke vault unseal
-hub invoke vault connect
+hubctl invoke vault unseal
+hubctl invoke vault connect
 ```
 
 The implementation for `unseal` will be searched and invoked; templates are processed and OS environment variables are set according to component manifest.
@@ -92,7 +92,7 @@ Component provides capabilities by declaring them in component's manifest `provi
 
 An aggregation of component's _provides_ became (platform) stack provides.
 
-A list of well known `requires` are built into Hub CLI. Such requirements could be sourced from environment, such as `aws` (a working AWS CLI). These requirements cannot be tuned.
+A list of well known `requires` are built into Hub CTL. Such requirements could be sourced from environment, such as `aws` (a working AWS CLI). These requirements cannot be tuned.
 
 ### Optional and Mandatory
 
@@ -147,15 +147,15 @@ Undeploy is very similar to deploy, except outputs are not captured and only com
 
 ## Backup
 
-Components that export `backup` verb are subject for `hub backup` processing. See [[Backup]].
+Components that export `backup` verb are subject for `hubctl backup` processing. See [[Backup]].
 
 ## Parameters evolution
 
-Below is detailed explanation how parameters and outputs are processed within Hub CLI.
+Below is detailed explanation how parameters and outputs are processed within Hub CTL.
 
 ### Elaborate
 
-During `elaborate` Hub CLI creates a final manifest assembly that consists of:
+During `elaborate` Hub CTL creates a final manifest assembly that consists of:
 
 - a leading document constructed from `hub.yaml`, `params*.yaml`, `fromStack` YAML-s, adding parameters marked `kind: user` in `*/hub-component.yaml`;
 - all component's `hub-component.yaml` with the component name (`meta.name`) changed to match `hub.yaml` specified name.
@@ -170,7 +170,7 @@ Let's take Agile Stack's infra Dev stack as an example. The stack is built from:
 
 Separation between `hub.yaml` and `params*.yaml` is a convenience.
 
-The files will be parsed and parameters will be arranged by `hub elaborate` in following order:
+The files will be parsed and parameters will be arranged by `hubctl elaborate` in following order:
 
 1. `hub-component.yaml` of all `agilestacks` components, in order of `components:`
 2. `hub-component.yaml` of all `dev` components
@@ -237,7 +237,7 @@ In step (2) above, empty stack parameters are replaced with values from state, i
 1. In a collaborative environment, my peers may have already introduced a change into stack state - added a new stack-level parameter, for example, but this change is either (a) not yet completelly communicated via version control (Git), or (b) I have no known value to set `fromEnv` variable to. Yet I'd like to make changes (deploy or undeploy a component) that are not related to the change introduced. Thus loading a missing value to proceed is useful in such workflow.
 2. Due to technical errors on my workstation, such as incomplete environment setup, out-of-date source code, etc., I may perform a destructive operation without any indication - by re-deploying a component with optional parameter unset or defaulted to incorrect value.
 
-In case the previously set value must be erased, Hub CLI requires this to be specified explicitly by setting stack-level parameter to `<space>`:
+In case the previously set value must be erased, Hub CTL requires this to be specified explicitly by setting stack-level parameter to `<space>`:
 
 ```yaml
 - name: component.dex.passwordDb.email

@@ -1,4 +1,4 @@
-`hub configure` reads `hub.yaml` `extensions` section and configures stack for deployment. It integrates with `hub stack deploy` to provide a simplified command-line experience around `hub deploy` (and `undeploy`).
+`hubctl configure` reads `hub.yaml` `extensions` section and configures stack for deployment. It integrates with `hubctl stack deploy` to provide a simplified command-line experience around `hubctl deploy` (and `undeploy`).
 
 ```yaml
 extensions:
@@ -28,7 +28,7 @@ The result will be saved into `.hub/env/<domain>.env` and a symlink `.env` point
 
 ```text
 Usage:
-  hub configure -f hub.yaml <parameters>
+  hubctl configure -f hub.yaml <parameters>
 
 Common parameters:
   -f  --file              Path to stack definition file (can be repeated multiple times)
@@ -38,7 +38,7 @@ Common parameters:
   -V  --verbose           Verbose outputs for debug purposeEOF
   -h  --help              Print this message
 
-Use: hub configure -r aws -r kubernetes   # configure specified requirements only
+Use: hubctl configure -r aws -r kubernetes   # configure specified requirements only
 ```
 
 In case you have Kubernetes component such as [EKS](https://github.com/agilestacks/stack-k8s-eks) in you stack, then `extensions` section may look like the following:

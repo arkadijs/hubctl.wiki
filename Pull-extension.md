@@ -17,13 +17,13 @@ components:
     ref: master
 ```
 
-Use `hub pull` to add and update subtrees:
+Use `hubctl pull` to add and update subtrees:
 
 ```shell
-hub pull
-hub pull -c tls-host-controller
-hub pull --show
-hub pull --help
+hubctl pull
+hubctl pull -c tls-host-controller
+hubctl pull --show
+hubctl pull --help
 ```
 
 [Git substree]: https://www.atlassian.com/git/tutorials/git-subtree

@@ -1,4 +1,4 @@
-Hub CLI manifest is flexible format that could be overused. Please follow the guidelines below.
+Hub CTL manifest is flexible format that could be overused. Please follow the guidelines below.
 
 ## Components
 
@@ -6,9 +6,9 @@ Hub CLI manifest is flexible format that could be overused. Please follow the gu
 2. Export parameters to OS environment via `env:`
 3. Set defaults via `value:`.
 4. `kind: user` is for high-level input from user, like domain of the stack, number of worker nodes, etc.
-5. `default:` is for `kind: user` - if no value is specified, then - if stdin is a TTY - user is asked by Hub CLI to accept the default or provide value. If not a TTY, then the default is used as value.
+5. `default:` is for `kind: user` - if no value is specified, then - if stdin is a TTY - user is asked by Hub CTL to accept the default or provide value. If not a TTY, then the default is used as value.
 6. Set defaults in `Makefile` or `deploy` shell script, e.g. `NAME ?= dev`, so that the component is usable out of CLI lifecycle (modulo templates), and also self-documented.
-7. Do not rely on global environment set prior to stack deployment, e.g. `TF_VAR_name`. They will be filtered out from environment by Hub CLI. See help for `hub deploy --os-environment`.
+7. Do not rely on global environment set prior to stack deployment, e.g. `TF_VAR_name`. They will be filtered out from environment by Hub CTL. See help for `hubctl deploy --os-environment`.
 8. Component parameters defined in `hub-component.yaml` (implicit `kind: tech`) are scoped to the current component only. Use `outputs:` to provide values visible by subsequent components, for example:
 ```yaml
 outputs:
@@ -42,9 +42,9 @@ For Terraform-based components the shared state is stored as `s3://state-bucket/
 
 1. Bind stack instance specific parameters to environment variables via `fromEnv:` so that stack template could be deployed multiple times, and parameterized via environment.
 2. Avoid `fromEnv: TF_VAR_*`.
-3. Avoid setting `env:` - the parameters must be exported by each component in component specific way. This is actually currently disabled by Hub CLI.
+3. Avoid setting `env:` - the parameters must be exported by each component in component specific way. This is actually currently disabled by Hub CTL.
 
 ## Envrc
 
-1. Avoid setting `TF_VAR_*` variable to influence component directly bypassing `hub.yaml` / `params*.yaml` wiring. Hub CLI will filter these out of children process environment by default `--os-environment`.
+1. Avoid setting `TF_VAR_*` variable to influence component directly bypassing `hub.yaml` / `params*.yaml` wiring. Hub CTL will filter these out of children process environment by default `--os-environment`.
 2. Set `.envrc` and/or `.env` vars for `hub.yaml` / `params*.yaml` parameters captured via `fromEnv`.

@@ -1,4 +1,4 @@
-Hub CLI-based deployments could be integrated into CI/CD Bitbucket Pipelines.
+Hub CTL-based deployments could be integrated into CI/CD Bitbucket Pipelines.
 
 For example, here we have `infra` repository with `hub.yaml` defining infrastructure components, `backend` repo for the Java-based backend application, and `webapp` repo for React-based Web UI. Pipeline in `infra` deploys the whole stack. Pipelines in `backend` and `webapp` configures coresponding Kubernetes deployments only. The pipelines are configured with environment-specific variables:
 
@@ -59,7 +59,7 @@ definitions:
       - cat .env.ci .env.versions .env.secrets > .env
       - echo "HUB_KUBECONFIG=\"$(pwd)/.kubeconfig\"" >> .env
       - sed -i -e 's|\.\./|repos/|' hub.yaml
-      - hub stack deploy
+      - hubctl stack deploy
       - git tag -f "$BITBUCKET_DEPLOYMENT_ENVIRONMENT"
       - git push -f origin "refs/tags/$BITBUCKET_DEPLOYMENT_ENVIRONMENT"
 
@@ -104,7 +104,7 @@ pipelines:
           trigger: manual
 ```
 
-Backend `bitbucket-pipelines.yml` pushes image into multiple regions and updates the deployment. The key part here is `hub render` pulling deployed stack parameters from S3 state to render the template. `sed` is further used to substitute commit hash as image tag:
+Backend `bitbucket-pipelines.yml` pushes image into multiple regions and updates the deployment. The key part here is `hubctl render` pulling deployed stack parameters from S3 state to render the template. `sed` is further used to substitute commit hash as image tag:
 
 ```yaml
 image: maven
@@ -127,7 +127,7 @@ definitions:
       name: 'Deploy'
       image: agilestacks/hub
       script:
-      - hub render 'deployments/*.yaml.template' -c backend -m $HUB_ELABORATE -s $HUB_STATE
+      - hubctl render 'deployments/*.yaml.template' -c backend -m $HUB_ELABORATE -s $HUB_STATE
       - sed -i -E -e "s|^(\s+image:[^:]+)(:.+)?|\1:$BITBUCKET_COMMIT|" deployments/deployment.yaml
       - cat deployments/deployment.yaml
       # atlernativelly we could have this implemented with toolbox
@@ -228,7 +228,7 @@ definitions:
       name: 'Deploy'
       image: agilestacks/hub
       script:
-      - hub render 'deployments/*.yaml.template' -c webapp -m $HUB_ELABORATE -s $HUB_STATE
+      - hubctl render 'deployments/*.yaml.template' -c webapp -m $HUB_ELABORATE -s $HUB_STATE
       - sed -i -E -e "s|^(\s+image:[^:]+)(:.+)?|\1:$BITBUCKET_COMMIT|" deployments/deployment.yaml
       - cat deployments/deployment.yaml
       - pipe: atlassian/aws-eks-kubectl-run:1.4.1

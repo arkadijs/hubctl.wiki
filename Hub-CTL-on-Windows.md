@@ -25,12 +25,12 @@ Inside WSL `C:\` is mounted under `/mnt/c` so it is straightforward to share fil
 
 ### Hub CTL extensions
 
-Hub CTL is extendable via scripts. There is a number of well-know extensions, such as `hub pull`, `hub ls`, etc. hosted in [hub-extensions](https://github.com/epam/hub-extensions).
+Hub CTL is extendable via scripts. There is a number of well-know extensions, such as `hubctl pull`, `hub ls`, etc. hosted in [hub-extensions](https://github.com/epam/hub-extensions).
 
 To install:
 
 ```shell
-hub extensions install
+hubctl extensions install
 ```
 
 ## epam/toolbox with Docker Desktop

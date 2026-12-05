@@ -3,7 +3,7 @@ There are two types of manifest:
 - `hub-component.yaml` for component
 - `hub.yaml` for stack
 
-`hub.yaml.elaborate` is a Hub CLI assembled manifest which is self-sufficient (contains multiple YAML documents) - fully describing the stack.
+`hub.yaml.elaborate` is a Hub CTL assembled manifest which is self-sufficient (contains multiple YAML documents) - fully describing the stack.
 
 See [[Manifest reference]] for details.
 
@@ -212,7 +212,7 @@ The values are in most cases plain text / scalar type, yet we support arrays and
 
 There are high-level user-provided parameters - the facts user do care about: which cloud and cloud account to use, what region to deploy to, etc.
 
-There are also lower-level technical parameters, which Hub CLI must derive from other places, such as backend service endpoint which may come from another stack or from component output.
+There are also lower-level technical parameters, which Hub CTL must derive from other places, such as backend service endpoint which may come from another stack or from component output.
 
 ### Parameters file
 
@@ -267,7 +267,7 @@ lifecycle:
 
 _(a feature subject to removal)_
 
-To decrease verbosity of parameters manifests, `brief`, `description`, and defaults could be offloaded to `meta/hub-well-known-parameters.yaml` file which is built into Hub CLI binary:
+To decrease verbosity of parameters manifests, `brief`, `description`, and defaults could be offloaded to `meta/hub-well-known-parameters.yaml` file which is built into Hub CTL binary:
 
 ```yaml
 parameters:

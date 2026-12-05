@@ -1,4 +1,4 @@
-Prior to component deployment Hub CLI performs parameters templating in files specified in component manifest `templates`:
+Prior to component deployment Hub CTL performs parameters templating in files specified in component manifest `templates`:
 
 ```yaml
 templates:

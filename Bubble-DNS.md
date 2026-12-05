@@ -3,7 +3,7 @@ In case you have no `base.tld` domain in your AWS or Azure account, or you don't
 The subdomain is valid for 72h and could be refreshed manually:
 
 ```shell
-hub configure -r <cloud> --dns-update
+hubctl configure -r <cloud> --dns-update
 ```
 
 `<cloud>` is one of `aws`, `azure`, `gcp`.
@@ -19,7 +19,7 @@ Bubble DNS parameters:
     --domain-name         Previously issued DNS name
     --bubbles-secret-key  Secret key passed during domain name creation
 
-  Use: hub configure -r aws --dns-update
+  Use: hubctl configure -r aws --dns-update
 ```
 
 In most cases, you don't need to specify anything.
