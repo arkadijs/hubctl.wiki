@@ -1,6 +1,6 @@
 `aws` `configure` extension makes sure AWS cloud account is setup:
 
-- S3 account-specific bucket `<account number>.superhub.io` exists or it will be created (the name is historical; it holds `hubctl` and Terraform state);
+- S3 account-specific bucket `<account number>.hubctl` exists or it will be created (an existing `<account number>.superhub.io` bucket from earlier versions is reused; the bucket holds `hubctl` and Terraform state);
 - if the stack declares a `dns.domain` parameter: the Route 53 hosted zone for the stack domain is created and linked with NS records to the parent (base) domain. Without a `dns.domain` parameter the DNS step is skipped.
 
 ```text

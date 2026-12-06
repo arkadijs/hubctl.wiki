@@ -17,7 +17,7 @@ extensions:
 
 With the example above, [[aws|AWS extension]] extension will be called to make sure AWS cloud account is setup:
 
-- S3 account specific bucket `<account number>.superhub.io` exists or it will be created;
+- S3 account specific bucket `<account number>.hubctl` exists or it will be created (an existing `<account number>.superhub.io` is reused);
 - Route 53 hosted zone for the stack is created (when the stack has a `dns.domain` parameter).
 
 [[kubernetes|Kubernetes extension]] extension will copy Kubeconfig under `.hubctl/env/<domain>.kubeconfig`.

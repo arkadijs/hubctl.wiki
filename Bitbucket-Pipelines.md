@@ -3,7 +3,7 @@ Hub CTL-based deployments could be integrated into CI/CD Bitbucket Pipelines.
 For example, here we have `infra` repository with `hub.yaml` defining infrastructure components, `backend` repo for the Java-based backend application, and `webapp` repo for React-based Web UI. Pipeline in `infra` deploys the whole stack. Pipelines in `backend` and `webapp` configures corresponding Kubernetes deployments only. The pipelines are configured with environment-specific variables:
 
 - HUB_DOMAIN_NAME is stack DNS domain name `app.domain.tld`
-- HUB_STATE and HUB_ELABORATE pointing to `s3://123456789012.superhub.io/app.domain.tld/hub/infra/hub.state` and `s3://123456789012.superhub.io/app.domain.tld/hub/infra/hub.elaborate` respectively
+- HUB_STATE and HUB_ELABORATE pointing to `s3://123456789012.hubctl/app.domain.tld/hub/infra/hub.state` and `s3://123456789012.hubctl/app.domain.tld/hub/infra/hub.elaborate` respectively
 - HUB_CRYPTO_AWS_KMS_KEY_ARN set to state encryption key `arn:aws:kms:us-east-2:123456789012:alias/infra`
 - AWS_DEFAULT_REGION `us-east-2`
 - AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY credentials
