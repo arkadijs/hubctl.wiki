@@ -56,7 +56,7 @@ hubctl doctor
 The [Hub CTL extensions](https://github.com/arkadijs/hubctl-extensions) add the `stack`, `configure`, `pull`, `show`, `ls` commands, the Helm / Kustomize / Terraform deployment drivers, and more. They are optional for plain `elaborate` / `deploy` of stacks whose components bring their own scripts, but required for the [[Deployment extensions]].
 
 ```shell
-hubctl extensions install        # clones the `main` branch into ~/.hubctl (or ~/.hub if you already have it)
+hubctl extensions install        # clones the `main` branch into ~/.hubctl (or ~/.hub if you already have it); --channel takes a branch, tag or commit hash
 hubctl extensions update         # git pull + refresh dependencies
 ```
 

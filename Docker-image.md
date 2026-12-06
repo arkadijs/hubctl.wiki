@@ -25,7 +25,7 @@ Tools such as `terraform`, `helm`, `az` or `gcloud` are not included - build you
 
 Production pipelines should pin a `vX.Y.Z` tag (or a digest) and upgrade deliberately; use `latest` for trying things out and `edge` only to test unreleased fixes.
 
-Every build bakes in the extensions from the `main` branch of `hubctl-extensions` at build time, so two builds of the same Hub CTL version made at different times can carry different extensions. To refresh them in a running container or in your own image, run `hubctl extensions update /usr/local/share/hubctl` (it does a `git pull` of the branch that was installed); to bake in a specific branch or tag, build the image yourself with `make image EXTENSIONS_REF=<branch|tag>` (see below).
+Every build bakes in `hubctl-extensions` pinned to a commit (`ARG EXTENSIONS_REF` in the `Dockerfile`), so builds of one Hub CTL version carry the same extensions. The pin is advanced deliberately (`make bump-extensions`) and the image is built in CI before a release is tagged. To get newer extensions in a running container or in your own image, run `hubctl extensions update /usr/local/share/hubctl` (it does a `git pull`; a pinned commit is a detached checkout, so install a branch instead with `hubctl extensions install --channel main <dir>`); to bake in another branch, tag or commit, build the image yourself with `make image EXTENSIONS_REF=<branch|tag|commit>` (see below).
 
 ## Usage
 
@@ -49,6 +49,6 @@ cosign verify ghcr.io/arkadijs/hubctl:latest \
 
 Verification of release archives and static binaries is described in [[Installation]].
 
-To build the image locally: `make image` (needs Docker; `EXTENSIONS_REF=<branch|tag>` selects the extensions version baked into the image).
+To build the image locally: `make image` (needs Docker; `EXTENSIONS_REF=<branch|tag|commit>` selects the extensions version baked into the image).
 
 Static binaries without the image are attached to each release: `hubctl-linux-<arch>-musl` and the UPX-compressed `-musl-upx`; see [[Installation]] and [[Upgrading from hub|Upgrading-from-hub]].

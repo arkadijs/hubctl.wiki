@@ -12,7 +12,7 @@ Hub CTL knows how to check and set up a few requirements. Any other requirement 
 | `vault` | `vault version` | 1.3.2 |
 | `gcs` | `gsutil version` | 4.38 |
 
-Hub CTL checks that the tool runs and has the minimum version. A lower version is not an error, only a warning. `etcd`, `tiller`, `external-dns`, `cert-manager`, `ingress`, `tls-ingress` and `istio` are recognized names, but nothing is checked for them - they are assumed to be set up (only visible in verbose mode).
+Hub CTL checks that the tool runs and has the minimum version. A lower version is not an error, only a warning. `tiller`, `external-dns`, `cert-manager`, `ingress`, `tls-ingress` and `istio` are recognized names, but nothing is checked for them - they are assumed to be set up (only visible in verbose mode).
 
 ## Clouds
 

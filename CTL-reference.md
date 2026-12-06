@@ -171,10 +171,10 @@ https://github.com/google/cel-spec/blob/master/doc/langdef.md
 
 Set -d / --debug to print CEL internals.
 
-$ hub cel '{"aws": "gp2", "gcp": "pd-ssd"}[cloud.kind]' cloud.kind=gcp
+$ hubctl cel '{"aws": "gp2", "gcp": "pd-ssd"}[cloud.kind]' cloud.kind=gcp
 pd-ssd
 
-$ hub cel -y '#{3 - int({"prime": "7"}[prime])}-${q}' prime=prime,q=x
+$ hubctl cel -y '#{3 - int({"prime": "7"}[prime])}-${q}' prime=prime,q=x
 -4-x
 
 
@@ -242,7 +242,7 @@ hubctl deploy hub.yaml.elaborate [flags]
 
 ## hubctl doc
 
-Generate Hub CLI reference in Markdown format
+Generate hubctl reference in Markdown format
 
 #### Synopsis
 
@@ -380,7 +380,7 @@ hubctl extensions install [dir] [flags]
 #### Options
 
 ```
-      --channel string   Git branch or tag name in remote git repository (default "main")
+      --channel string   Git branch, tag name or commit hash in remote git repository (default "main")
   -h, --help             help for install
       --repo string      Git repository remote URL with extensions (default "https://github.com/arkadijs/hubctl-extensions.git")
 ```

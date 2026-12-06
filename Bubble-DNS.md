@@ -1,24 +1,9 @@
-**Bubble DNS is retired.** It was a hosted service that issued a free temporary subdomain under `epam.devops.delivery` (for example `ancient-conway-319.epam.devops.delivery`) when no `--domain-name` was specified. The service host no longer resolves, so the `configure` extensions and `hubctl stack init` can no longer obtain a generated domain or stack name from it.
+**Bubble DNS has been removed.** It was a hosted service that issued a free temporary subdomain under `epam.devops.delivery` when no domain was given. The service no longer exists and the extensions no longer call it: the `bubble-dns` extension scripts and the options `--dns-update`, `--bubbles-secret-key` and `--parent-domain` are gone.
 
-Provide the names yourself instead:
+Use a DNS domain that you control instead:
 
-- set `HUB_DOMAIN_NAME` (a domain under a zone you control, `<stack>.base.tld`) and `HUB_STACK_NAME` in the environment or in `.env` before running `hubctl stack init` / `hubctl configure`, or pass `--domain-name <stack>.base.tld` to `hubctl configure -r aws` / `-r azure`;
-- the stack must declare the `dns.domain` parameter (`fromEnv: HUB_DOMAIN_NAME`) for the DNS zone to be managed; see [[AWS extension|AWS-extension]] and [[Azure extension|Azure-extension]].
+- set `HUB_DOMAIN_NAME` (a domain under a zone you control, `<stack>.base.tld`) in the environment or in `.env` before running `hubctl stack init` / `hubctl stack configure`, or pass `--domain-name <stack>.base.tld` to `hubctl stack configure -r aws|azure|gcp`;
+- the stack must declare the `dns.domain` parameter (`fromEnv: HUB_DOMAIN_NAME`) for the DNS zone to be managed; see [[AWS extension|AWS-extension]] and [[Azure extension|Azure-extension]];
+- if the stack name is empty, the extensions generate a local one (`stack-` and six hex digits). The name is only a label; the domain always comes from you.
 
-## Leftovers you may still see
-
-Stacks configured while the service was running have `HUB_DOMAIN_SECRET` (and `HUB_BUBBLE_DNS`) in their `.env`. The extensions still accept these options, but they are of no use without the service:
-
-```text
-Bubble DNS parameters:
-  --dns-update  Request to update DNS registration
-
-  New DNS record request:
-    --parent-domain       Parent domain for stack (defaults to: epam.devops.delivery)
-
-  Request to update DNS record:
-    --domain-name         Previously issued DNS name
-    --bubbles-secret-key  Secret key passed during domain name creation
-```
-
-The service endpoint is taken from `HUB_BUBBLE_DNS_URL`, so a compatible service of your own could be used; there is no other supported way to generate domains.
+Without a domain, `hubctl stack init` and `hubctl stack configure -r gcp` stop with an error that says so. Old `.env` files may still contain `HUB_DOMAIN_SECRET` and `HUB_BUBBLE_DNS`; they are ignored and can be deleted.

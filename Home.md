@@ -76,7 +76,7 @@ Components are [[deployed|Lifecycle]] in sequence. Outputs of components become 
 - [[Azure extension]]
 - [[Kubernetes extension]]
 - [[Env extension]]
-- [[Bubble DNS]] - retired hosted DNS service (page kept for reference)
+- [[Bubble DNS]] - removed hosted DNS service: what to do instead
 - [[Pull extension]]
 
 [[Deployment extensions]]:
