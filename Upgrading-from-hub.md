@@ -12,6 +12,7 @@ Breaking changes first:
 - **`--force`** on `deploy` / `undeploy` now migrates a v1 state automatically, after saving `<file>.v1.bak` and printing a warning.
 - **`-c` with `-o` / `-l`:** the selections are combined as a union, and a `-c` component that already lies inside the `-o` / `-l` window is rejected as a usage error before any work starts.
 - **Built-in well-known parameters** (`hub-well-known-parameters.yaml`) were removed; they never applied anything.
+- **Bubble DNS removed:** the hosted DNS service is gone, and so are `--dns-update`, `--bubbles-secret-key` and `--parent-domain` in the `configure` extensions. Provide your own DNS domain - see [[Bubble DNS]].
 - **`--cache`** is removed; passing it is now an `unknown flag` error - drop it from scripts.
 
 Improvements:
