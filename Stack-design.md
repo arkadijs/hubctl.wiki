@@ -26,7 +26,7 @@ parameters:
 
 ### Name
 
-1. `<component>` is origin from `components/<component>` of Agile Stacks components Git repo.
+1. `<component>` originates from `components/<component>` of components Git repository.
 2. `<component-name>` is the name of the component in the stack (pg1) - same as `${hub.componentName}`:
 ```yaml
 components:

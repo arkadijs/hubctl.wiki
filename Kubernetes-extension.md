@@ -1,4 +1,4 @@
-`kubernetes` `configure` extension copies current or specified Kubecontext from Kubeconfig under `.hub/env/<domain>.kubeconfig`.
+`kubernetes` `configure` extension copies current or specified Kubecontext from Kubeconfig under `.hubctl/env/<domain>.kubeconfig`.
 
 ```text
 Kubernetes parameters:

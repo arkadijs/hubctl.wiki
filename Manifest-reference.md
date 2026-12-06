@@ -16,7 +16,7 @@ Component manifest:
 - component outputs
 - templates: where are the templates
 
-Hub CTL `elaborate` verifies manifests according to the [schema](https://github.com/epam/hubctl/blob/master/meta/manifest.schema.json).
+Hub CTL `elaborate` verifies manifests according to the [schema](https://github.com/arkadijs/hubctl/blob/main/cmd/hubctl/manifest/manifest.schema.json).
 
 For high-level introduction see [[Manifest]].
 
@@ -315,5 +315,5 @@ templates:
     - helm/values*.yaml.gotemplate
 ```
 
-[Hub CTL extensions]: https://github.com/epam/hub-extensions
+[Hub CTL extensions]: https://github.com/arkadijs/hubctl-extensions
 [CEL]: https://github.com/google/cel-go

@@ -31,6 +31,10 @@ To deploy a stack Hub CTL needs `hub.yaml` manifest that enumerates components, 
 
 Components are [[deployed|Lifecycle]] in sequence. Outputs of components become parameters for subsequent components. There is support for mapping outputs and parameters, though most of the time it will just work. State and operation log is recorded and placed encrypted on shared object storage - S3, GCS, or Azure. Components could be undeployed and redeployed individually. Backups can be made, then new instances of the stack could be brought up from snapshots in an organized way, ie. blue-green deployments.
 
+## Upgrading
+
+Coming from the old `hub` CLI or from state v1? Read [[Upgrading from hub|Upgrading-from-hub]].
+
 ## Core concepts
 
 - [[Lifecycle]]
@@ -39,19 +43,22 @@ Components are [[deployed|Lifecycle]] in sequence. Outputs of components become 
 - [[Templating]]
 - [[Vocabulary]]
 
+## Docker image
+
+`ghcr.io/arkadijs/hubctl` is a small multi-arch image with `hubctl`, the extensions and the common CLI tools - see [[Docker image]]. Check your environment with `hubctl doctor`; upgrading from the old `hub`: [[Upgrading from hub]].
+
 ## Toolbox
 
-[Toolbox] is a [Docker image](https://hub.docker.com/r/agilestacks/toolbox) that could be used to perform lifecycle operations on a stack. The image contains all the tools installed and configured that are required by the software components supported by Agile Stacks.
+[Toolbox] is a third-party [Docker image](https://hub.docker.com/r/agilestacks/toolbox) that could be used to perform lifecycle operations on a stack. The image contains many tools installed and configured that are required by commonly used software components; it is not published by this project and may ship the legacy `hub` binary.
 
 ## Extensions
 
-[Hub CTL extensions] are scripts to augment Hub CTL functionality. They provide a simplified command-line experience by leveraging `.env` and files under `.hub/`.
+[Hub CTL extensions] are scripts to augment Hub CTL functionality. They provide a simplified command-line experience by leveraging `.env` and files under `.hubctl/`.
 
 - [[Configure]]
 - [[Stack Deploy]]
 - [[AWS extension]]
 - [[Azure extension]]
-- [[GCP extension]]
 - [[Kubernetes extension]]
 - [[Env extension]]
 - [[Bubble DNS]] domain under `epam.devops.delivery`
@@ -66,7 +73,6 @@ Components are [[deployed|Lifecycle]] in sequence. Outputs of components become 
 Cloud-based CI/CD integrations:
 
 - [[Bitbucket Pipelines]]
-- [[GitHub Actions]]
 
 ## References
 
@@ -88,4 +94,4 @@ Cloud-based CI/CD integrations:
 - [[Encryption]] applied to state and elaborate files
 
 [Toolbox]: https://github.com/epam/toolbox
-[Hub CTL extensions]: https://github.com/epam/hub-extensions
+[Hub CTL extensions]: https://github.com/arkadijs/hubctl-extensions

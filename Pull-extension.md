@@ -1,4 +1,4 @@
-Significant number of infrastructure components supposed to be reusable. Reusable component could be maintained in a central repository and embedded into stack's source code repository with [Git substree] while still maintaining link to upstream.
+Significant number of infrastructure components supposed to be reusable. Reusable component could be maintained in a central repository and embedded into stack's source code repository with [Git subtree] while still maintaining link to upstream.
 
 ```yaml
 components:
@@ -26,4 +26,4 @@ hubctl pull --show
 hubctl pull --help
 ```
 
-[Git substree]: https://www.atlassian.com/git/tutorials/git-subtree
+[Git subtree]: https://www.atlassian.com/git/tutorials/git-subtree

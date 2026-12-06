@@ -98,7 +98,7 @@ hubctl backup unbundle bundle.yaml,s3://... [bundle2.yaml ...] \
     [-i / --include-only postgresql,postgresql-rds]
 ```
 
-The `unbundle` sub-command will unroll backup bundles into `params.yaml` (or to stdout):
+The `unbundle` sub-command will unroll backup bundles into `params.yaml` (or to stdout). Components are listed sorted by name, so the output is stable between runs. `--rename old:new` renames a component in the output (multiple pairs are comma-separated):
 
 ```yaml
 parameters:
@@ -113,7 +113,7 @@ The bundles will be merged - a single backup from multiple backups for the same 
 
 1. Backups from a later file - as ordered on command line, take over previous files.
 2. `success` status on component level from an earlier file take over subsequent backup with `error` status and a warning is emitted.
-3. If a backup with an earlier `timestamp` on component level overwrites later backup (due to file ordering) then a warning is emited. We may want to fine-tune this with a command-line switch.
+3. If a backup with an earlier `timestamp` on component level overwrites later backup (due to file ordering) then a warning is emitted. We may want to fine-tune this with a command-line switch.
 
 Component name from the bundle is placed into `component:` `params.yaml` qualifier. It is possible to rename components in the output with `--rename`.
 

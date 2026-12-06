@@ -182,7 +182,7 @@ The files will be parsed and parameters will be arranged by `hubctl elaborate` i
 
 `hub-component.yaml` `kind: user` parameters (1) are brought to the top level - first document of `hub.yaml.elaborate` with a `component` qualifier.
 
-Parameters from (1), (2) to (7) are [merged](https://github.com/epam/hubctl/blob/master/cmd/hub/compose/elaborate.go#L662) in the order specified:
+Parameters from (1), (2) to (7) are [merged](https://github.com/arkadijs/hubctl/blob/main/cmd/hubctl/compose/elaborate.go) in the order specified:
 
 1. `kind: user` takes priority over `kind: tech`.
 2. `value`, `default`, `fromEnv`, `env`, and `brief` are overwritten.
@@ -202,22 +202,22 @@ Parameters from (1), (2) to (7) are [merged](https://github.com/epam/hubctl/blob
 
 During `deploy` following things happens:
 
-1. Top-level parameters are [locked](https://github.com/epam/hubctl/blob/master/cmd/hub/parameters/eval.go#L29):
+1. Top-level parameters are [locked](https://github.com/arkadijs/hubctl/blob/main/cmd/hubctl/parameters/eval.go):
   - `kind: user` parameters with no values are fetched from `fromEnv` (if any) or asked on the terminal (if stdin is a TTY);
   - `default` values are substituted;
   - expression evaluations are performed;
-  - cycles become errors;
+  - cycles of any length become errors that print the path, for example `cycle a -> b -> c -> a`;
   - empty parameters become errors until suppressed with `empty: allow`;
   - all errors and warnings are collected and reported.
-2. If there is a state file, then parameters from state are loaded and [merged](https://github.com/epam/hubctl/blob/master/cmd/hub/state/merge.go#L135) into global state - but only empty (stack) values are replaced (by state values) and warnings are emitted.
+2. If there is a state file, then parameters from state are loaded and [merged](https://github.com/arkadijs/hubctl/blob/main/cmd/hubctl/state/merge.go) into global state - but only empty (stack) values are replaced (by state values) and warnings are emitted.
 3. The _locked_ set of top-level parameters are never changed after this step.
 
 Top-level parameters can reference each other via expressions.
 
 On each component deploy:
 
-1. Parameters are [expanded](https://github.com/epam/hubctl/blob/master/cmd/hub/parameters/eval.go#L100):
-  - parameters with no values are [searched](https://github.com/epam/hubctl/blob/master/cmd/hub/parameters/eval.go#L229) in the top-level scope taking in account `component` and `depends` qualifiers;
+1. Parameters are [expanded](https://github.com/arkadijs/hubctl/blob/main/cmd/hubctl/parameters/eval.go):
+  - parameters with no values are [searched](https://github.com/arkadijs/hubctl/blob/main/cmd/hubctl/parameters/eval.go) in the top-level scope taking in account `component` and `depends` qualifiers;
   - expression evaluations are performed;
   - unknown empty parameters (without `value:` expression) become errors until suppressed with `empty: allow` at which point their value assigned to empty string.
 2. Component parameters are never sent to top-level scope, but they are written into state file for informational purposes.
@@ -234,7 +234,7 @@ Capturing empty parameter from top-level scope does not require `empty: allow` o
 
 In step (2) above, empty stack parameters are replaced with values from state, if any. This is done for two reasons:
 
-1. In a collaborative environment, my peers may have already introduced a change into stack state - added a new stack-level parameter, for example, but this change is either (a) not yet completelly communicated via version control (Git), or (b) I have no known value to set `fromEnv` variable to. Yet I'd like to make changes (deploy or undeploy a component) that are not related to the change introduced. Thus loading a missing value to proceed is useful in such workflow.
+1. In a collaborative environment, my peers may have already introduced a change into stack state - added a new stack-level parameter, for example, but this change is either (a) not yet completely communicated via version control (Git), or (b) I have no known value to set `fromEnv` variable to. Yet I'd like to make changes (deploy or undeploy a component) that are not related to the change introduced. Thus loading a missing value to proceed is useful in such workflow.
 2. Due to technical errors on my workstation, such as incomplete environment setup, out-of-date source code, etc., I may perform a destructive operation without any indication - by re-deploying a component with optional parameter unset or defaulted to incorrect value.
 
 In case the previously set value must be erased, Hub CTL requires this to be specified explicitly by setting stack-level parameter to `<space>`:

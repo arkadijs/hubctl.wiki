@@ -1,6 +1,6 @@
 Hub CTL-based deployments could be integrated into CI/CD Bitbucket Pipelines.
 
-For example, here we have `infra` repository with `hub.yaml` defining infrastructure components, `backend` repo for the Java-based backend application, and `webapp` repo for React-based Web UI. Pipeline in `infra` deploys the whole stack. Pipelines in `backend` and `webapp` configures coresponding Kubernetes deployments only. The pipelines are configured with environment-specific variables:
+For example, here we have `infra` repository with `hub.yaml` defining infrastructure components, `backend` repo for the Java-based backend application, and `webapp` repo for React-based Web UI. Pipeline in `infra` deploys the whole stack. Pipelines in `backend` and `webapp` configures corresponding Kubernetes deployments only. The pipelines are configured with environment-specific variables:
 
 - HUB_DOMAIN_NAME is stack DNS domain name `app.domain.tld`
 - HUB_STATE and HUB_ELABORATE pointing to `s3://123456789012.superhub.io/app.domain.tld/hub/infra/hub.state/elaborate`
@@ -125,12 +125,13 @@ definitions:
 
   - step: &render-and-apply
       name: 'Deploy'
-      image: agilestacks/hub
+      image: ghcr.io/arkadijs/hubctl
       script:
       - hubctl render 'deployments/*.yaml.template' -c backend -m $HUB_ELABORATE -s $HUB_STATE
       - sed -i -E -e "s|^(\s+image:[^:]+)(:.+)?|\1:$BITBUCKET_COMMIT|" deployments/deployment.yaml
       - cat deployments/deployment.yaml
-      # atlernativelly we could have this implemented with toolbox
+      # alternatively we could have this implemented with a toolbox-style image
+      # (third-party image with aws, kubectl, sops, mvn, ...; it is not published by this project)
       # image: agilestacks/toolbox
       # - aws eks update-kubeconfig --name $EKS_CLUSTER_NAME
       # - kubectl apply -f deployments/deployment.yaml
@@ -226,7 +227,7 @@ definitions:
   steps:
   - step: &render-and-apply
       name: 'Deploy'
-      image: agilestacks/hub
+      image: ghcr.io/arkadijs/hubctl
       script:
       - hubctl render 'deployments/*.yaml.template' -c webapp -m $HUB_ELABORATE -s $HUB_STATE
       - sed -i -E -e "s|^(\s+image:[^:]+)(:.+)?|\1:$BITBUCKET_COMMIT|" deployments/deployment.yaml
@@ -293,3 +294,5 @@ pipelines:
           deployment: production uk
           trigger: manual
 ```
+
+Note: `ghcr.io/arkadijs/hubctl` is the image published by this project (see [[Docker image]]); it contains `hubctl`, the extensions, the `aws` CLI, `kubectl`, `jq`, `yq` and `make`. The `agilestacks/toolbox` image used for the build and deploy steps above is a separate, third-party image with a much larger toolset (Maven, sops, ...); it may ship the legacy `hub` binary, so call `hubctl` from the `ghcr.io/arkadijs/hubctl` image or install it into your own image.

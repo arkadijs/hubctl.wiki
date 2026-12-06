@@ -18,13 +18,13 @@ With the example above, [[aws|AWS extension]] extension will be called to make s
 - S3 account specific bucket `<account number>.superhub.io` exists or it will be created;
 - Route 53 hosted zone for the stack is created.
 
-[[kubernetes|Kubernetes extension]] extension will copy Kubeconfig under `.hub/env/<domain>.kubeconfig`.
+[[kubernetes|Kubernetes extension]] extension will copy Kubeconfig under `.hubctl/env/<domain>.kubeconfig`.
 
 [[env|Env extension]] extension will parse `params.yaml` to find `fromEnv:` parameters to prompt user for values.
 
-The result will be saved into `.hub/env/<domain>.env` and a symlink `.env` pointing to the current active configuration will be created (or replaced).
+The result will be saved into `.hubctl/env/<domain>.env` and a symlink `.env` pointing to the current active configuration will be created (or replaced).
 
-`inventory-configmap` `deploy.after` hook saves essential information about the stack into `kube-system/superhub` configmap for `hub show`.
+`inventory-configmap` `deploy.after` hook saves essential information about the stack into `kube-system/hubctl` configmap for `hubctl show`.
 
 ```text
 Usage:
@@ -35,13 +35,13 @@ Common parameters:
   -r  --requirement       Configure one requirement (can be repeated multiple times)
   -i  --init-dotenv FILE  Start with initial values from the .env FILE
   -s  --silent            Suppress console outputs in favor of result codes
-  -V  --verbose           Verbose outputs for debug purposeEOF
+  -V  --verbose           Verbose outputs for debug purposes
   -h  --help              Print this message
 
 Use: hubctl configure -r aws -r kubernetes   # configure specified requirements only
 ```
 
-In case you have Kubernetes component such as [EKS](https://github.com/agilestacks/stack-k8s-eks) in you stack, then `extensions` section may look like the following:
+In case you have Kubernetes component such as [EKS](https://github.com/agilestacks/stack-k8s-eks) in your stack, then `extensions` section may look like the following:
 
 ```yaml
 extensions:
@@ -56,4 +56,4 @@ extensions:
     - inventory-configmap
 ```
 
-`kubernetes` is moved under `deploy.after` hook to create `.hub/env/<domain>.kubeconfig` after stack is deployed.
+`kubernetes` is moved under `deploy.after` hook to create `.hubctl/env/<domain>.kubeconfig` after stack is deployed.

@@ -239,7 +239,7 @@ outputs:
 
 ### Securing outputs
 
-Output could be a secret that should not be leaked to deployment log. Such outputs could be captured with `hub util otp` one-time pad or read from a file.
+Output could be a secret that should not be leaked to deployment log. Such outputs could be captured with `hubctl util otp` one-time pad or read from a file.
 
 ## Lifecycle
 
@@ -263,11 +263,14 @@ lifecycle:
 
 `readyCondition` specifies additional checks that must complete successfully within `waitSeconds` duration for stack deployment to succeed.
 
-## Well-known parameters
+## Where parameter defaults live
 
-_(a feature subject to removal)_
+Hub CTL ships no built-in parameter defaults (the former `hub-well-known-parameters.yaml` was removed; it never applied anything). Declare `brief`, `description`, `kind` and defaults where they are visible:
 
-To decrease verbosity of parameters manifests, `brief`, `description`, and defaults could be offloaded to `meta/hub-well-known-parameters.yaml` file which is built into Hub CTL binary:
+- the stack manifest (`hub.yaml`): `value:` for a fixed value, `default:` for an overridable one;
+- component manifests (`hub-component.yaml`): `value:`;
+- a shared parent stack via `fromStack`, to keep organization-wide defaults (cloud kind, region, base domain) in one place;
+- `params.yaml` overlays, `-e NAME=value` and `fromEnv:` for per-environment values.
 
 ```yaml
 parameters:

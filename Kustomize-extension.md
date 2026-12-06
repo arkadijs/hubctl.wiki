@@ -19,7 +19,7 @@ Requires following tools to be installed and configured
 * [kustomize](https://kustomize.ia) (v3.0 or later)
 * [kubectl](http://kubectl.docs.kubernetes.io)
 
-## Component Specirics
+## Component Specifics
 
 ### Deploy
 
@@ -40,4 +40,4 @@ Same logic (see above) for undeploy applies for all CustomResourceDefinitions de
 * `pre-deploy` script
 * patch in `kustomize.yaml`
 
-> `undeploy` script won't delete namespace (To preserve resoruces created after deployment of the component)
+> `undeploy` script won't delete namespace (To preserve resources created after deployment of the component)

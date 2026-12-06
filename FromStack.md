@@ -7,7 +7,7 @@ meta:
     fromStack: ../infra
 ```
 
-Hub CTL `elaborate` command process the declaration by searching local filesystem for directory of the specified name.
+Hub CTL `elaborate` command processes the declaration by searching the local filesystem for a directory of the specified name. **The `fromStack` path is resolved relative to the current working directory** of the `hubctl elaborate` invocation, not relative to the directory of the manifest that contains it. Run `elaborate` from the same directory every time (or use paths that work from there). Components of a parent stack are rebased onto the parent stack directory, so their `dir` / `source` paths keep working.
 
 The content of the parent stack directory must contain `hub.yaml`, and, optionally, `params.yaml` and `params-<ENV>.yaml` where `ENV` is a content of `ENV` OS environment variable. Parent stack's `hub.yaml` may in turn refer to another grandparent stack via `fromStack` declaration, and so on.
 
@@ -60,6 +60,8 @@ the result is a flat `hub.yaml.elaborate` that could be deployed with `deploy`. 
 
 ## Lifecycle order
 
+The parent order comes first; the child order is merged around the components both stacks share (shared components act as anchors). For example, parent `[a, b, c]` and child `[x, b, y]` give `a x b c y`.
+
 If there is a parent stack A and a child stack B, with corresponding orders - for stack A:
 
 - eks
@@ -81,3 +83,5 @@ then the final deployment order is:
 - tls-host-controller
 
 Ie. `traefik` is anchoring to the order position in the parent stack and insert every component in order prior to the anchor. Everything else goes after. There could be multiple anchors. You must also repeat anchor component (`traefik`) declaration under `components` in the child stack. This is a safety measure.
+
+Relative `fromStack` paths are resolved against the directory of the manifest that declares them (cwd-relative paths from older stacks still work, with a deprecation warning).
