@@ -55,8 +55,10 @@ cosign verify ghcr.io/arkadijs/hubctl:latest \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
+The toolbox image `ghcr.io/arkadijs/hubctl-toolbox` is signed and attested the same way (the signature is on the multi-arch index; each architecture image carries its own SBOM and provenance), so the same command works with that image name.
+
 Verification of release archives and static binaries is described in [[Installation]].
 
-To build the image locally: `make image` (needs Docker; `EXTENSIONS_REF=<branch|tag|commit>` selects the extensions version baked into the image).
+To build the image locally: `make image` (needs Docker; `EXTENSIONS_REF=<branch|tag|commit>` selects the extensions version baked into the image). The toolbox: `make build-musl`, then `docker build --target toolbox -t hubctl-toolbox .`.
 
 Static binaries without the image are attached to each release: `hubctl-linux-<arch>-musl` and the UPX-compressed `-musl-upx`; see [[Installation]] and [[Upgrading from hub|Upgrading-from-hub]].
