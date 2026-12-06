@@ -22,7 +22,7 @@ Improvements:
 
 ## TL;DR checklist
 
-1. Install `hubctl` (see below). Keep old `hub` around until every operator of a shared stack has upgraded.
+1. Install `hubctl` ([[Installation]]). Keep old `hub` around until every operator of a shared stack has upgraded.
 2. **Back up your state files** (`hubctl state migrate --backup`, or copy them yourself).
 3. Run `hubctl state migrate hub.yaml.elaborate hub.yaml.state --dry-run`, review the report, then run it without `--dry-run`.
 4. Update scripts and CI: `hub` -> `hubctl`, drop removed commands and flags (see [Removed features](#removed-features)).
@@ -31,10 +31,10 @@ Improvements:
 ## Binary, packages and Docker image
 
 - The binary is now `hubctl`. The Docker image (`ghcr.io/arkadijs/hubctl`, built from this repository's `Dockerfile`) contains `/usr/local/bin/hubctl` and a `hub` symlink to it, with `hubctl` as the entrypoint.
-- Release archives are named `hubctl_<Os>_<arch>` - for example `hubctl_Linux_x86_64.tar.gz`, `hubctl_Linux_arm64.tar.gz`, `hubctl_Darwin_arm64.tar.gz`, `hubctl_Windows_x86_64.zip` (Windows ARM64 is not built). The archive contains the `hubctl` executable.
-- **Static musl builds** are attached to each GitHub Release for small, portable Linux binaries that run on Alpine and on glibc distributions alike:
-  - `hubctl-linux-amd64-musl`, `hubctl-linux-arm64-musl` - static, stripped;
-  - `hubctl-linux-amd64-musl-upx`, `hubctl-linux-arm64-musl-upx` - the same, UPX-compressed (roughly 4x smaller; starts a fraction of a second slower);
+- Release archives are named `hubctl_<Os>_<arch>` - for example `hubctl_Linux_x86_64.tar.gz`, `hubctl_Linux_arm64.tar.gz`, `hubctl_Darwin_x86_64.tar.gz`, `hubctl_Darwin_arm64.tar.gz`, `hubctl_Windows_x86_64.zip` (Windows ARM64 is not built). The archive contains the `hubctl` executable. See [[Installation]] for downloading and verifying them.
+- **Static musl builds** are attached to each GitHub Release for portable Linux binaries that run on Alpine and on glibc distributions alike:
+  - `hubctl-linux-amd64-musl`, `hubctl-linux-arm64-musl` - static, stripped (about 60 MB);
+  - `hubctl-linux-amd64-musl-upx`, `hubctl-linux-arm64-musl-upx` - the same, UPX-compressed (roughly 5x smaller, 11-13 MB; they unpack themselves at start, so startup is slightly slower);
   - checksums in `checksums-musl-<arch>.txt`.
   - To build one yourself (requires Docker): `make build-musl` (`GOARCH=arm64`, `UPX=1` are supported); the output lands in `bin/linux-musl/`.
   - The regular `hubctl` binaries are also built with `CGO_ENABLED=0`, so they are static too; the musl artifacts are built inside Alpine and verified on Alpine and Debian by CI.
@@ -169,7 +169,7 @@ The collaborative behaviour is **kept**: stack parameters stored in state that a
 ```shell
 hubctl state param ls -m hub.yaml.elaborate --obsolete hub.yaml.state
 hubctl state param get NAME hub.yaml.state
-hubctl state param set NAME=value hub.yaml.state          # NAME="" clears; -c <component> to scope
+hubctl state param set NAME=value hub.yaml.state          # NAME= stores an empty value (use rm to delete); -c <component> to scope
 hubctl state param rm NAME hub.yaml.state                 # -c <component>, --all-components
 hubctl state param prune -m hub.yaml.elaborate hub.yaml.state   # --include-components, --dry-run
 hubctl state output ls|rm ... hub.yaml.state
@@ -235,7 +235,8 @@ Previously encryption applied to remote state only; local `hub.yaml.state` files
 - `deploy -c <component>` warns about missing stack outputs when the run ends at the last component and every downstream component is already deployed (the previous "final" flag was never true on partial runs).
 - Operation start timestamps are preserved across status updates; a failed state write is retried and a fatal error flushes pending state before exit.
 - `${...}` expansion stops at the first detected loop instead of expanding exponentially; nested `${}` in stack outputs warns and drops the output instead of aborting.
-- Errors from `elaborate`, `init` and `backup unbundle` are printed as `Error: ...` with exit code 1.
+- Failures are reported consistently: commands print `Error: ...` once and exit with code 1 (this includes `elaborate`, `init`, `backup unbundle` and `kubeconfig`), and pending state writes are flushed on every error path.
+- **Extensions find their helpers:** the `bin/` directory of the extension directory a script was found in (and of the other discovered extension directories) is prepended to `PATH` for the extension process, so scripts can call helpers such as `hubdir`, `dotenv` or `color` without any `PATH` setup. `hubctl ls` also no longer aborts when `kubectl` is not installed.
 
 ## Built-in well-known parameters removed
 
@@ -243,6 +244,4 @@ Previously encryption applied to remote state only; local `hub.yaml.state` files
 
 ## Container image and signatures
 
-`ghcr.io/arkadijs/hubctl` is published for `linux/amd64` and `linux/arm64` (Alpine, musl binary, `hub` symlink, extensions pre-installed in `/usr/local/share/hubctl`): `edge` from `main`; `vX.Y.Z`, `X.Y`, `latest` from release tags. Release checksums and the image are signed with keyless cosign and ship with SBOMs; see the README for the `cosign verify` commands.
-- **Extensions find their helpers:** the `bin/` directory of the extension directory a script was found in (and of the other discovered extension directories) is prepended to `PATH` for the extension process, so scripts can call helpers such as `hubdir`, `dotenv` or `color` without any `PATH` setup. `hubctl ls` also no longer aborts when `kubectl` is not installed.
-- **Remaining `log.Fatal` calls were converted to errors:** commands print `Error: ...` once and exit 1, and pending state writes are flushed on every error path.
+`ghcr.io/arkadijs/hubctl` is published for `linux/amd64` and `linux/arm64` (Alpine, musl binary, `hub` symlink, extensions pre-installed in `/usr/local/share/hubctl`): `edge` from `main`; `vX.Y.Z`, `X.Y`, `latest` from release tags. Release checksums and the image are signed with keyless cosign and ship with SBOMs; the `cosign verify` commands are in [[Installation]] and [[Docker image|Docker-image]].

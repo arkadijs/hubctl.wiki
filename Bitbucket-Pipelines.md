@@ -3,7 +3,7 @@ Hub CTL-based deployments could be integrated into CI/CD Bitbucket Pipelines.
 For example, here we have `infra` repository with `hub.yaml` defining infrastructure components, `backend` repo for the Java-based backend application, and `webapp` repo for React-based Web UI. Pipeline in `infra` deploys the whole stack. Pipelines in `backend` and `webapp` configures corresponding Kubernetes deployments only. The pipelines are configured with environment-specific variables:
 
 - HUB_DOMAIN_NAME is stack DNS domain name `app.domain.tld`
-- HUB_STATE and HUB_ELABORATE pointing to `s3://123456789012.superhub.io/app.domain.tld/hub/infra/hub.state/elaborate`
+- HUB_STATE and HUB_ELABORATE pointing to `s3://123456789012.superhub.io/app.domain.tld/hub/infra/hub.state` and `s3://123456789012.superhub.io/app.domain.tld/hub/infra/hub.elaborate` respectively
 - HUB_CRYPTO_AWS_KMS_KEY_ARN set to state encryption key `arn:aws:kms:us-east-2:123456789012:alias/infra`
 - AWS_DEFAULT_REGION `us-east-2`
 - AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY credentials
@@ -43,7 +43,7 @@ lifecycle:
     - webapp
 ```
 
-Infra `bitbucket-pipelines.yml` clones extra application's repositories, decrypts environment-specific secrets, prepares Kubeconfig, then deploys the stack:
+Infra `bitbucket-pipelines.yml` clones extra application's repositories, decrypts environment-specific secrets, prepares Kubeconfig, then deploys the stack. The deploy step runs in an image that has `hubctl`, its extensions, the `aws` CLI, `kubectl`, `git` and `sops`: take [[ghcr.io/arkadijs/hubctl|Docker image]] and add `sops` to your own derived image (`FROM ghcr.io/arkadijs/hubctl`), published in a registry your pipeline can pull from - here `registry.example.com/ci/hubctl-sops`:
 
 ```yaml
 image: atlassian/default-image:2
@@ -52,7 +52,7 @@ definitions:
   steps:
   - step: &hub-deploy
       name: 'Deploy'
-      image: agilestacks/toolbox
+      image: registry.example.com/ci/hubctl-sops
       script:
       - aws eks update-kubeconfig --name $EKS_CLUSTER_NAME --alias $HUB_DOMAIN_NAME --kubeconfig .kubeconfig
       - sops --decrypt --input-type dotenv --output-type dotenv --output .env.secrets .env.secrets.$BITBUCKET_DEPLOYMENT_ENVIRONMENT
@@ -130,9 +130,7 @@ definitions:
       - hubctl render 'deployments/*.yaml.template' -c backend -m $HUB_ELABORATE -s $HUB_STATE
       - sed -i -E -e "s|^(\s+image:[^:]+)(:.+)?|\1:$BITBUCKET_COMMIT|" deployments/deployment.yaml
       - cat deployments/deployment.yaml
-      # alternatively we could have this implemented with a toolbox-style image
-      # (third-party image with aws, kubectl, sops, mvn, ...; it is not published by this project)
-      # image: agilestacks/toolbox
+      # alternatively, the image has the `aws` CLI and `kubectl`, so the pipe could be replaced with:
       # - aws eks update-kubeconfig --name $EKS_CLUSTER_NAME
       # - kubectl apply -f deployments/deployment.yaml
       - pipe: atlassian/aws-eks-kubectl-run:1.4.1
@@ -295,4 +293,4 @@ pipelines:
           trigger: manual
 ```
 
-Note: `ghcr.io/arkadijs/hubctl` is the image published by this project (see [[Docker image]]); it contains `hubctl`, the extensions, the `aws` CLI, `kubectl`, `jq`, `yq` and `make`. The `agilestacks/toolbox` image used for the build and deploy steps above is a separate, third-party image with a much larger toolset (Maven, sops, ...); it may ship the legacy `hub` binary, so call `hubctl` from the `ghcr.io/arkadijs/hubctl` image or install it into your own image.
+Note: `ghcr.io/arkadijs/hubctl` is the image published by this project (see [[Docker image]]); it contains `hubctl`, the extensions, the `aws` CLI, `kubectl`, `jq`, `yq`, `git` and `make`. It does not contain Maven, Docker, `sops`, Terraform or Helm: build and push the images in separate steps (Maven image, Docker service as above), and derive your own image `FROM ghcr.io/arkadijs/hubctl` for steps that need other tools. Pin the image to a release tag (`ghcr.io/arkadijs/hubctl:v2.0.0`) in production pipelines.

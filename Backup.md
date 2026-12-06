@@ -1,4 +1,4 @@
-Hub CTL organize stack backup as a new verb - `backup`, and restore from backup is performed as integral part of new stack deployment. Ie. there is no separate `restore` verb on deployed stack but there is `backup` verb. Alternatively, `invoke` could be used to re-apply snapshot in-place.
+Hub CTL organizes stack backup as a new verb - `backup`, and restore from backup is performed as an integral part of new stack deployment. I.e. there is no separate `restore` verb on a deployed stack, but there is a `backup` verb. Alternatively, `invoke` could be used to re-apply a snapshot in-place.
 
 Actual backup and restore implementation is delegated to components. Component `backup` verb emits _outputs_ that are arbitrary `name = value` strings. Outputs are passed to the component as parameters during `deploy`, then component decides - due to presence of a non-empty parameter(s) that a restore must be performed.
 
@@ -14,13 +14,26 @@ Backups are managed by command `backup`. There are 2 sub-commands:
 Result of the backup is a _backup bundle_.
 
 ```text
-hubctl backup create hub.yaml.elaborate [-s hub.yaml.state] \
+hubctl backup create hub.yaml.elaborate -s hub.yaml.state[,s3://...] \
     [-o bundle.yaml,s3://...] \
     [--json] \
-    [-c component] \
+    [-c component1,component2] \
     [--allow-partial] \
     [-y / --dry]
 ```
+
+| Flag | Meaning |
+| --- | --- |
+| `-s`, `--state` | State file(s) of the stack; the stack parameters and component outputs come from it. |
+| `-o`, `--output` | Bundle file(s), comma-separated; local paths or `s3://` / `gs://` / `az://` URLs. Printed to stdout if omitted. |
+| `-c`, `--components` | Back up only the listed components (comma-separated, run in the given order). |
+| `--allow-partial` | Succeed even if some components fail; see the bundle `status` below. |
+| `-y`, `--dry` | Invoke the `backup-test` verb instead of `backup`. |
+| `--json` | JSON output. |
+| `-b`, `--base-dir` | Component sources base directory (defaults to the manifest directory). |
+| `--clouds` | Enabled clouds, `aws,azure,gcp` (autodetected from the environment by default). |
+| `--os-environment` | Environment passed to component processes: `everything`, `no-tfvars` (default) or `strict`. |
+| `--switch-kube-context` | Switch the current Kubeconfig context to the stack's context. |
 
 Each stack component that supports `backup` verb is invoked. Outputs are captured:
 
@@ -50,6 +63,8 @@ components:
     - name: component.postgresql.rds.snapshot
       value: friday
 ```
+
+Bundle files are gzip-compressed by default like every file hubctl writes (`--compressed=false` writes plain YAML; `zcat bundle.yaml` shows a compressed one). hubctl reads compressed and plain bundles alike. Bundles written to a local file stay unencrypted, while bundles sent to `s3://`, `gs://` or `az://` are encrypted when an encryption key is configured, see [[Encryption]]. When printed to stdout the bundle follows a `--- yaml` marker line, after the output of the component `backup` scripts.
 
 No template processing is performed during `backup`. Code that relies on templates cannot assume they are processed because backup may happen from the clean source tree. Use `render` to create templates - parameters will be substituted from state file (if any) and stack level parameters.
 
@@ -93,20 +108,18 @@ Backup bundle should be converted into parameters file before use with `deploy`:
 ```text
 hubctl backup unbundle bundle.yaml,s3://... [bundle2.yaml ...] \
     [-o restore-params.yaml,s3://...] \
-    [-r / --rename pg1:postgresql,pg2:postgresql-rds]
-    [-e / --erase etcd,vault]
+    [-r / --rename pg1:postgresql,pg2:postgresql-rds] \
+    [-e / --erase etcd,vault] \
     [-i / --include-only postgresql,postgresql-rds]
 ```
 
-The `unbundle` sub-command will unroll backup bundles into `params.yaml` (or to stdout). Components are listed sorted by name, so the output is stable between runs. `--rename old:new` renames a component in the output (multiple pairs are comma-separated):
+The `unbundle` sub-command will unroll backup bundles into `params.yaml` (or to stdout, after a `--- yaml` marker line). Like bundles, a parameters file written to disk is gzip-compressed unless `--compressed=false` is given; pass that flag if another tool has to read the file directly. Components are listed sorted by name, so the output is stable between runs. `--rename old:new` renames a component in the output (multiple pairs are comma-separated). Each bundle output becomes a parameter with a `component:` qualifier:
 
 ```yaml
 parameters:
-- name: component.postgresql
+- name: component.postgresql.rds.snapshot
   component: postgresql
-  parameters:
-  - name: rds.snapshot
-    value: friday
+  value: friday
 ```
 
 The bundles will be merged - a single backup from multiple backups for the same component name is selected based on the following priorities:

@@ -18,22 +18,35 @@ After `hub.yaml.elaborate` is created:
 hubctl deploy hub.yaml.elaborate -e NAME=stage
 ```
 
-Components will be deployed in sequence: templates are formatted, OS environment variables are exported, component implementation is called, outputs are parsed and stored into state, state file is persisted; then next component is processed until `order` is exhausted. On error Hub CTL will stop, until forced with `-f / --force`. With `-d / --debug`  it will additionally show parameters values and outputs captured.
+Components will be deployed in sequence: templates are formatted, OS environment variables are exported, component implementation is called, outputs are parsed and stored into state, state file is persisted; then next component is processed until `order` is exhausted. On error Hub CTL will stop, until forced with `-f / --force`. With `-d / --debug` it will additionally show parameters values and outputs captured; values of secret-looking names (`password`, `token`, `key`, `cert`, `secret`, ...) stay masked unless `--trace` is given. `-y / --dry` invokes the `deploy-test` verb instead of `deploy`.
+
+### Deploying part of a stack
+
+Use `-c` (components), `-o` (offset) and `-l` (limit) to deploy a part of the stack:
+
+```shell
+hubctl deploy hub.yaml.elaborate -s hub.yaml.state -c db,app     # listed components only
+hubctl deploy hub.yaml.elaborate -s hub.yaml.state -c db...app   # ranges: a...c, ...b, a...
+hubctl deploy hub.yaml.elaborate -s hub.yaml.state -o db -l app  # from db to app, inclusive
+```
+
+`-c` alone selects the listed components; `-o` / `-l` alone select a window from the offset (default: first component) to the limit (default: last component), both inclusive. When combined, the selections are joined (a union), and it is an error to name a `-c` component that already lies inside the `-o` / `-l` window. Undeploy takes the same flags. Components that are not selected keep their recorded outputs in the state file; the outputs of components upstream of a selected one are replayed to it, see [[State reference|State-reference]].
 
 Implementation search precedence:
 
-1. Makefile with `deploy:` target
-2. One of `deploy`, `bin/deploy`, `_deploy`, `deploy.sh` `bin/deploy.sh` `_deploy.sh`
+1. Makefile with a `deploy:` target (runs `make deploy`)
+2. One of `deploy`, `bin/deploy`, `_deploy`, `deploy.sh`, `bin/deploy.sh`, `_deploy.sh`
 3. Helm is triggered by presence of any of `values.yaml`, `values.yaml.template`, `values.yaml.gotemplate`
 4. Kustomize by `kustomization.yaml`, `kustomization.yaml.template`, `kustomization.yaml.gotemplate`
-5. Skaffold by `skaffold.yaml`, `skaffold.yaml.template`, `skaffold.yaml.gotemplate`
+5. Skaffold by `skaffold.yaml`, `skaffold.yaml.template`, `skaffold.yaml.gotemplate` (runs `skaffold run` for `deploy` and `skaffold delete` for `undeploy`)
 6. Terraform by `*.tf` or `*.tf.*`
+7. Azure Resource Manager templates, when the component `requires: arm`
 
-Implementations for 2-6 are provided by Hub CTL [[Deployment extensions]].
+The same lookup applies to every verb (`undeploy`, `backup`, ...) with the verb name in place of `deploy`. Scripts must have the executable bit set (hubctl warns when it is missing). Helm, Kustomize, Terraform and ARM are driven by Hub CTL [[Deployment extensions]], which must be installed (`hubctl extensions install`); `make`, scripts and `skaffold` are called directly. If nothing is found the component fails, unless it declares `lifecycle.bare: allow` (see below).
 
 ### Outputs
 
-Outputs capture are historically tailored to Terraform format, but anything including `echo` will do:
+Output capture is historically tailored to the Terraform output format, but anything including `echo` will do. Hub CTL scans the implementation's stdout for an `Outputs:` line followed by `name = value` lines up to the first empty line:
 
 ```text
 Outputs:
@@ -43,7 +56,17 @@ secrets = <one-time pad gibberish>
 <empty line>
 ```
 
-Multiple `Output:` blocks are supported.
+Multiple `Outputs:` blocks are supported. These are _raw outputs_ (`hubctl explain --raw-outputs` shows them). A raw output becomes a component output - visible to downstream components and in the state - only when the component manifest declares it:
+
+```yaml
+outputs:
+- name: vpc.id           # the captured output name, as seen by other components
+  fromTfVar: vpc         # the raw output to take the value from
+- name: ca.cert
+  fromTfVar: ca/base64   # optional encodings: base64 (decode), json (parse into a structure)
+```
+
+A raw output value of the form `file://path` is replaced by the content of the file (a relative path is resolved against the component directory). Outputs without `fromTfVar` are calculated from a `value:` expression instead. The reserved raw output names `secrets` (a one-time-pad protected chunk of extra `name = value` lines for secret values) and `provides` (dynamic provides, see below) are consumed by Hub CTL itself.
 
 ### Requires
 
@@ -57,21 +80,23 @@ Kubernetes requirement has as special meaning to Hub CTL. When `requires: kubern
 
 Hub CTL parameter `hub.provides` and `HUB_PROVIDES` env var exports a space-separated list of currently known provides to the component.
 
-Component may declare `provides` in `hub-component.yaml`. Additionally, _dynamic provides_ could be sent as outputs:
+Component may declare `provides` in `hub-component.yaml`. Additionally, _dynamic provides_ could be sent as the reserved `provides` raw output - a **comma**-separated list (a space-separated value would be taken as one capability name):
 
 ```text
 Outputs:
-provides = tls-ingress daemonset-ingress
+provides = tls-ingress,daemonset-ingress
 <empty line>
 ```
 
+`HUB_PROVIDES` lists the currently known provides sorted and separated by spaces.
+
 ### Bare lifecycle
 
-If `lifecycle.bare: true` is set then missing `deploy` / `undeploy` implementation is not an error. This is to produce synthetic outputs.
+If the component manifest sets `lifecycle.bare: allow` (the only accepted value) then a missing `deploy` / `undeploy` implementation is not an error. This is to produce synthetic outputs.
 
 ### State
 
-Component state `deployed` or `error` is written into [[state|State reference]] file. If component error-ed then log is also saved. State file can be examined by `hubctl explain [--op-log].
+Component state `deployed`, `undeployed` or `error` is written into the [[state|State-reference]] file. If component error-ed then log is also saved. A stack that was not completely deployed is `incomplete`. State file can be examined with `hubctl explain` (`-l / --op-log` shows the operations log only, `-r / --raw-outputs` the raw outputs, `-c <component>` a single component).
 
 ### Invoke
 
@@ -88,7 +113,7 @@ The implementation for `unseal` will be searched and invoked; templates are proc
 
 When component declares `requires` - a list of capabilities that must be provided by prior components, platform stack, or environment - it became a list of hard requirements that must be satisfied before component (deploy) implementation is invoked. Failure to satisfy any requirement is hard error.
 
-Component provides capabilities by declaring them in component's manifest `provides` list. Additionally, dynamic capabilities are collected from `deploy` output `Provides:` block, similar to `Outputs:`.
+Component provides capabilities by declaring them in component's manifest `provides` list. Additionally, dynamic capabilities are collected from the `provides` raw output of `deploy` (see [Provides](#provides) above).
 
 An aggregation of component's _provides_ became (platform) stack provides.
 
@@ -209,7 +234,7 @@ During `deploy` following things happens:
   - cycles of any length become errors that print the path, for example `cycle a -> b -> c -> a`;
   - empty parameters become errors until suppressed with `empty: allow`;
   - all errors and warnings are collected and reported.
-2. If there is a state file, then parameters from state are loaded and [merged](https://github.com/arkadijs/hubctl/blob/main/cmd/hubctl/state/merge.go) into global state - but only empty (stack) values are replaced (by state values) and warnings are emitted.
+2. If there is a state file, then stack parameters from state are loaded and [merged](https://github.com/arkadijs/hubctl/blob/main/cmd/hubctl/state/merge.go) into the top-level parameters: a parameter that is empty now takes the state value, a parameter with a different non-empty value keeps its current value (both with a warning), and a state parameter that the manifests do not declare at all is added as is. `--prune-state-parameters` skips those undeclared state parameters (except `hub.*`), `--reset-parameters name,name|component,prefix*` ignores the listed ones; to clean up state permanently see `hubctl state param` in [[State reference|State-reference]].
 3. The _locked_ set of top-level parameters are never changed after this step.
 
 Top-level parameters can reference each other via expressions.
@@ -232,7 +257,7 @@ Capturing empty parameter from top-level scope does not require `empty: allow` o
 
 #### Values from state
 
-In step (2) above, empty stack parameters are replaced with values from state, if any. This is done for two reasons:
+In step (2) above, empty stack parameters are replaced with values from state, if any, and stack parameters known only to the state are kept. This is done for two reasons:
 
 1. In a collaborative environment, my peers may have already introduced a change into stack state - added a new stack-level parameter, for example, but this change is either (a) not yet completely communicated via version control (Git), or (b) I have no known value to set `fromEnv` variable to. Yet I'd like to make changes (deploy or undeploy a component) that are not related to the change introduced. Thus loading a missing value to proceed is useful in such workflow.
 2. Due to technical errors on my workstation, such as incomplete environment setup, out-of-date source code, etc., I may perform a destructive operation without any indication - by re-deploying a component with optional parameter unset or defaulted to incorrect value.

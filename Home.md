@@ -1,9 +1,16 @@
 # Hub CTL
 
-Hub CTL is stack composition and lifecycle tool:
+Hub CTL (`hubctl`, formerly `hub`) is a stack composition and lifecycle tool:
 
 - template and stack creation, stack deploy / undeploy / backup lifecycle;
-- stack and component parameters, output variables, and state;
+- stack and component parameters, output variables, and state.
+
+## Getting started
+
+1. [[Install|Installation]] `hubctl` - a release archive, a static binary, or the [[Docker image|Docker-image]] - and run `hubctl doctor` to check your environment.
+2. Learn how a stack is described: [[Manifest]] (`hub.yaml`) and [[Component]] (`hub-component.yaml`); [[Vocabulary]] explains the terms.
+3. Run it: `hubctl elaborate hub.yaml params.yaml -o hub.yaml.elaborate`, then `hubctl deploy hub.yaml.elaborate -e NAME=stage`, then `hubctl explain hub.yaml.state` - see [[Lifecycle]].
+4. Using the old `hub`? See [[Upgrading from hub|Upgrading-from-hub]].
 
 ## Rationale
 
@@ -29,23 +36,31 @@ To adopt a component Hub CTL needs just one file - a `hub-component.yaml` [[mani
 
 To deploy a stack Hub CTL needs `hub.yaml` manifest that enumerates components, component locations, order, supported lifecycle operations, initial requirements, and initial parameters. Stack example: microservice or multitier application, with network infrastructure, persistence services, and 3rd party API integrations.
 
-Components are [[deployed|Lifecycle]] in sequence. Outputs of components become parameters for subsequent components. There is support for mapping outputs and parameters, though most of the time it will just work. State and operation log is recorded and placed encrypted on shared object storage - S3, GCS, or Azure. Components could be undeployed and redeployed individually. Backups can be made, then new instances of the stack could be brought up from snapshots in an organized way, ie. blue-green deployments.
+Components are [[deployed|Lifecycle]] in sequence. Outputs of components become parameters for subsequent components. There is support for mapping outputs and parameters, though most of the time it will just work. State and operation log is recorded in a state file - local, or on shared object storage (S3, GCS, or Azure) - encrypted when you configure a key. Components could be undeployed and redeployed individually. Backups can be made, then new instances of the stack could be brought up from snapshots in an organized way, ie. blue-green deployments.
 
-## Upgrading
+## Installation and upgrading
 
-Coming from the old `hub` CLI or from state v1? Read [[Upgrading from hub|Upgrading-from-hub]].
+- [[Installation]] - release archives, static binaries, signature verification, extensions, building from source;
+- [[Docker image|Docker-image]] - `ghcr.io/arkadijs/hubctl`, a multi-arch image with `hubctl`, the extensions and the common CLI tools; image tags explained;
+- [[Upgrading from hub|Upgrading-from-hub]] - coming from the old `hub` CLI or from state v1: what changed, how to migrate the state.
 
 ## Core concepts
 
-- [[Lifecycle]]
-- [[Manifest]]
-- [[Component]]
-- [[Templating]]
+- [[Lifecycle]] - deploy, undeploy, backup; partial runs with `-c`, `-o`, `-l`
+- [[Manifest]] and [[Manifest reference|Manifest-reference]] - stacks, components, parameters, outputs
+- [[Component]] - how a component is implemented and discovered
+- [[FromStack]] - stack inheritance
+- [[Platform]] and [[Well-known requirements|Well-known-requirements]] - the cloud platform and tool requirements a stack declares
+- [[Templating]] - `${}`, Mustache and Go templates
+- [[Stack design|Stack-design]] - patterns for composing stacks
 - [[Vocabulary]]
 
-## Docker image
+## State and operations
 
-`ghcr.io/arkadijs/hubctl` is a small multi-arch image with `hubctl`, the extensions and the common CLI tools - see [[Docker image]]. Check your environment with `hubctl doctor`; upgrading from the old `hub`: [[Upgrading from hub]].
+- [[State reference|State-reference]] - the state file, storage backends (local, S3, GCS, Azure), `hubctl state` commands
+- [[Encryption]] - passwords and KMS keys
+- [[Backup]]
+- [[CTL reference|CTL-reference]] - every command and flag
 
 ## Toolbox
 
@@ -61,7 +76,7 @@ Coming from the old `hub` CLI or from state v1? Read [[Upgrading from hub|Upgrad
 - [[Azure extension]]
 - [[Kubernetes extension]]
 - [[Env extension]]
-- [[Bubble DNS]] domain under `epam.devops.delivery`
+- [[Bubble DNS]] - retired hosted DNS service (page kept for reference)
 - [[Pull extension]]
 
 [[Deployment extensions]]:

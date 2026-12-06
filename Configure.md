@@ -1,5 +1,7 @@
 `hubctl configure` reads `hub.yaml` `extensions` section and configures stack for deployment. It integrates with `hubctl stack deploy` to provide a simplified command-line experience around `hubctl deploy` (and `undeploy`).
 
+`configure` works on the `.env` file created by `hubctl stack init` (run it first, in the stack directory; `configure` stops with an error if there is no `.env`). It is provided by [hubctl-extensions](https://github.com/arkadijs/hubctl-extensions) - install them with `hubctl extensions install`.
+
 ```yaml
 extensions:
   include:
@@ -16,7 +18,7 @@ extensions:
 With the example above, [[aws|AWS extension]] extension will be called to make sure AWS cloud account is setup:
 
 - S3 account specific bucket `<account number>.superhub.io` exists or it will be created;
-- Route 53 hosted zone for the stack is created.
+- Route 53 hosted zone for the stack is created (when the stack has a `dns.domain` parameter).
 
 [[kubernetes|Kubernetes extension]] extension will copy Kubeconfig under `.hubctl/env/<domain>.kubeconfig`.
 
@@ -28,18 +30,19 @@ The result will be saved into `.hubctl/env/<domain>.env` and a symlink `.env` po
 
 ```text
 Usage:
-  hubctl configure -f hub.yaml <parameters>
+  hubctl configure [-r requirement] [parameters]
 
 Common parameters:
-  -f  --file              Path to stack definition file (can be repeated multiple times)
   -r  --requirement       Configure one requirement (can be repeated multiple times)
-  -i  --init-dotenv FILE  Start with initial values from the .env FILE
-  -s  --silent            Suppress console outputs in favor of result codes
+      --profile           Set specific executor
+  -S  --silent            Suppress console outputs in favor of result codes
   -V  --verbose           Verbose outputs for debug purposes
   -h  --help              Print this message
 
 Use: hubctl configure -r aws -r kubernetes   # configure specified requirements only
 ```
+
+The stack definition files are taken from the `HUB_FILES` variable in `.env`, as set by `hubctl stack init -f <file>`. The `-f`/`--file` option of `configure` still works but is deprecated. `hubctl configure --help` also prints the parameters of the requirements listed in `extensions.configure` (for example the AWS parameters).
 
 In case you have Kubernetes component such as [EKS](https://github.com/agilestacks/stack-k8s-eks) in your stack, then `extensions` section may look like the following:
 

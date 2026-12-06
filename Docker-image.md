@@ -1,21 +1,31 @@
-`ghcr.io/arkadijs/hubctl` is the container image published by this project.
+`ghcr.io/arkadijs/hubctl` is the container image published by this project: Hub CTL together with its extensions and the command line tools they use, so a CI job or a laptop without a local installation can run `hubctl` right away.
 
 ## What is inside
 
-- `hubctl` (static musl binary) at `/usr/local/bin/hubctl`, entrypoint `hubctl`, and a `hub` symlink for old scripts;
+The image is based on Alpine Linux. The [Dockerfile](https://github.com/arkadijs/hubctl/blob/main/Dockerfile) has the exact list.
+
+- `hubctl` (static musl binary) at `/usr/local/bin/hubctl`, the image entrypoint, and a `hub` symlink for old scripts and Makefiles;
 - `hubctl-extensions` pre-installed in `/usr/local/share/hubctl` (found by the extension lookup; `hubctl doctor` prints the extensions version);
-- the tools the extensions need: `bash`, `curl`, `jq`, `yq` (Go `yq` v4 - the extensions need v4.16 or newer, not the Python `yq` 3.x), `make`, `ssh`, the `aws` CLI and `kubectl`, plus the version control client used by `hubctl pull`. The exact list is in the repository `Dockerfile`.
+- the tools the extensions need: `bash`, `curl`, `jq`, `yq` (Go `yq` v4 - the extensions need v4.16 or newer, not the Python `yq` 3.x), `make`, `ssh`, `git`, the `aws` CLI and `kubectl`, plus Node.js and NPM for `hubctl pull`;
+- `/work` as the working directory.
 
 Tools such as `terraform`, `helm`, `az` or `gcloud` are not included - build your own image `FROM ghcr.io/arkadijs/hubctl` and add what your components need.
 
 ## Platforms and tags
 
-`linux/amd64` and `linux/arm64`.
+`linux/amd64` and `linux/arm64`; Docker picks the right one automatically.
 
 | Tag | Meaning |
 | --- | --- |
-| `vX.Y.Z`, `X.Y`, `latest` | releases (`X.Y` and `latest` skip pre-releases) |
-| `edge`, `sha-<short>` | builds of `main` |
+| `vX.Y.Z` | One specific release. Never moves. |
+| `X.Y` | The newest release of that minor version (patch releases move it). |
+| `latest` | The newest release. Pre-releases are skipped by `X.Y` and `latest`. Moves only when a release is made. |
+| `edge` | The newest build of the `main` branch - unreleased and may change at any time. Rebuilt when Go code, `go.mod`, the `Makefile` or the workflows change; documentation-only commits do not rebuild it. |
+| `sha-<short>` | A build tagged with a commit id. It is meant for pinning during development; it can be re-pointed when a release is cut from the same commit, so use `vX.Y.Z` or an image digest (`ghcr.io/arkadijs/hubctl@sha256:...`) when you need exactly the same bytes. |
+
+Production pipelines should pin a `vX.Y.Z` tag (or a digest) and upgrade deliberately; use `latest` for trying things out and `edge` only to test unreleased fixes.
+
+Every build bakes in the extensions from the `main` branch of `hubctl-extensions` at build time, so two builds of the same Hub CTL version made at different times can carry different extensions. To refresh them in a running container or in your own image, run `hubctl extensions update /usr/local/share/hubctl` (it does a `git pull` of the branch that was installed); to bake in a specific branch or tag, build the image yourself with `make image EXTENSIONS_REF=<branch|tag>` (see below).
 
 ## Usage
 
@@ -29,6 +39,16 @@ Pass cloud credentials through environment variables (`AWS_*`, `HUB_CRYPTO_*`, .
 
 ## Verifying and building
 
-Images are signed with keyless [cosign](https://docs.sigstore.dev/cosign/overview/) and carry SBOM and provenance attestations; the `cosign verify` command is in the repository README. To build locally: `make image` (needs Docker; `EXTENSIONS_REF=<branch|tag>` selects the extensions version baked into the image).
+Images are signed with keyless [cosign](https://docs.sigstore.dev/cosign/signing/overview/) (the signing identity is the GitHub Actions workflow of this project) and carry SBOM and provenance attestations. To verify an image:
 
-Static binaries without the image are attached to each release: `hubctl-linux-<arch>-musl` and the UPX-compressed `-musl-upx`; see [[Upgrading from hub]].
+```shell
+cosign verify ghcr.io/arkadijs/hubctl:latest \
+  --certificate-identity-regexp '^https://github.com/arkadijs/hubctl/\.github/workflows/.+@refs/(tags/v.+|heads/main)$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Verification of release archives and static binaries is described in [[Installation]].
+
+To build the image locally: `make image` (needs Docker; `EXTENSIONS_REF=<branch|tag>` selects the extensions version baked into the image).
+
+Static binaries without the image are attached to each release: `hubctl-linux-<arch>-musl` and the UPX-compressed `-musl-upx`; see [[Installation]] and [[Upgrading from hub|Upgrading-from-hub]].

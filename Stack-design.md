@@ -8,7 +8,7 @@ Hub CTL manifest is flexible format that could be overused. Please follow the gu
 4. `kind: user` is for high-level input from user, like domain of the stack, number of worker nodes, etc.
 5. `default:` is for `kind: user` - if no value is specified, then - if stdin is a TTY - user is asked by Hub CTL to accept the default or provide value. If not a TTY, then the default is used as value.
 6. Set defaults in `Makefile` or `deploy` shell script, e.g. `NAME ?= dev`, so that the component is usable out of CLI lifecycle (modulo templates), and also self-documented.
-7. Do not rely on global environment set prior to stack deployment, e.g. `TF_VAR_name`. They will be filtered out from environment by Hub CTL. See help for `hubctl deploy --os-environment`.
+7. Do not rely on global environment set prior to stack deployment, e.g. `TF_VAR_name`. By default (`--os-environment=no-tfvars`) `TF_VAR_*` variables are filtered out of the environment of the component process; `strict` is stricter, `everything` passes all. See `hubctl deploy --help` and [[CTL reference|CTL-reference#hubctl-deploy]].
 8. Component parameters defined in `hub-component.yaml` (implicit `kind: tech`) are scoped to the current component only. Use `outputs:` to provide values visible by subsequent components, for example:
 ```yaml
 outputs:
@@ -36,13 +36,13 @@ components:
 ```
 3. Finally, `component.*.name` - if required for particular component implementation to avoid collisions and describe the deployment, is something user may want to set, and may become TF_VAR_name, Kubernetes ingress name, etc. on the component level. You may want to default it to `${hub.componentName}` in `hub-component.yaml`.
 
-For Terraform-based components the shared state is stored as `s3://state-bucket/<domain>/<component>/<component-name>/terraform.tfstate`.
+To deploy the same component several times in one stack, give each instance its own `<component-name>` and let the implementation derive names and storage locations (for example a Terraform state key) from it.
 
 ## Stack
 
-1. Bind stack instance specific parameters to environment variables via `fromEnv:` so that stack template could be deployed multiple times, and parameterized via environment.
+1. Bind stack instance specific parameters to environment variables via `fromEnv:` so that the stack could be deployed multiple times, and parameterized via environment.
 2. Avoid `fromEnv: TF_VAR_*`.
-3. Avoid setting `env:` - the parameters must be exported by each component in component specific way. This is actually currently disabled by Hub CTL.
+3. Do not set `env:` on stack level - the parameters must be exported by each component in a component specific way (`env:` in `hub-component.yaml`). Hub CTL ignores `env:` in `hub.yaml` and `params*.yaml` and prints a warning.
 
 ## Envrc
 
