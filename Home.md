@@ -64,7 +64,7 @@ Components are [[deployed|Lifecycle]] in sequence. Outputs of components become 
 
 ## Toolbox
 
-[Toolbox] is a third-party [Docker image](https://hub.docker.com/r/agilestacks/toolbox) that could be used to perform lifecycle operations on a stack. The image contains many tools installed and configured that are required by commonly used software components; it is not published by this project and may ship the legacy `hub` binary.
+The toolbox is a fat [[Docker image|Docker-image]] - `ghcr.io/arkadijs/hubctl-toolbox` - that performs lifecycle operations on a stack from a container or a Kubernetes pod (`HUB_DEPLOY_PROFILE=docker|kubernetes`, `hubctl toolbox`). It is the `hubctl` image plus helm, terraform, the Azure and Google Cloud CLIs and vim, for linux/amd64 and linux/arm64. It replaces the third-party `ghcr.io/epam/hub-toolbox` image, which ships the legacy `hub` binary.
 
 ## Extensions
 
@@ -108,5 +108,4 @@ Cloud-based CI/CD integrations:
 - [[Platform]] stack
 - [[Encryption]] applied to state and elaborate files
 
-[Toolbox]: https://github.com/epam/toolbox
 [Hub CTL extensions]: https://github.com/arkadijs/hubctl-extensions

@@ -27,6 +27,14 @@ Production pipelines should pin a `vX.Y.Z` tag (or a digest) and upgrade deliber
 
 Every build bakes in `hubctl-extensions` pinned to a commit (`ARG EXTENSIONS_REF` in the `Dockerfile`), so builds of one Hub CTL version carry the same extensions. The pin is advanced deliberately (`make bump-extensions`) and the image is built in CI before a release is tagged. To get newer extensions in a running container or in your own image, run `hubctl extensions update /usr/local/share/hubctl` (it does a `git pull`; a pinned commit is a detached checkout, so install a branch instead with `hubctl extensions install --channel main <dir>`); to bake in another branch, tag or commit, build the image yourself with `make image EXTENSIONS_REF=<branch|tag|commit>` (see below).
 
+## Toolbox image
+
+`ghcr.io/arkadijs/hubctl-toolbox` is the same image with the tools a component may need when a stack is deployed from a container or a Kubernetes pod: helm, terraform 1.5.x, the Azure CLI, the Google Cloud CLI and vim (the AWS CLI, kubectl, jq, yq and git are in both images). It has the same tags as `ghcr.io/arkadijs/hubctl`, is built for linux/amd64 and linux/arm64 and is about 1.6 GB.
+
+Unlike the runner image it has no entrypoint: the default command is `bash`, and a pod can run `sleep infinity` while `hubctl` is started with `kubectl exec`. The extensions use it by default for the `docker` and `kubernetes` deploy profiles and for `hubctl toolbox`; the default tag is `edge` until a release is tagged, then `latest`. Use another image with `HUB_TOOLBOX_IMAGE` in `.env` or the `--image` option, for example to pin a version: `HUB_TOOLBOX_IMAGE=ghcr.io/arkadijs/hubctl-toolbox:v2.1.0`.
+
+Tool versions are fixed in the `Dockerfile` (`TERRAFORM_VERSION`, `AZURE_CLI_VERSION`, `GOOGLE_CLOUD_CLI_VERSION`); build your own image with `docker build --target toolbox .` (after `make build-musl`) to change them.
+
 ## Usage
 
 ```shell
